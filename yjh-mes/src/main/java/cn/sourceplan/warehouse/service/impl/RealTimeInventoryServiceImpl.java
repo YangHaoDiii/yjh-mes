@@ -1,0 +1,48 @@
+package cn.sourceplan.warehouse.service.impl;
+
+import java.util.List;
+
+import cn.sourceplan.warehouse.domain.RealTimeInventory;
+import cn.sourceplan.warehouse.mapper.RealTimeInventoryMapper;
+import cn.sourceplan.warehouse.service.IRealTimeInventoryService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+/**
+ * 即时库存Service业务层处理
+ *
+ * @author jinzhong
+ * @date 2022-11-29
+ */
+@Service
+public class RealTimeInventoryServiceImpl implements IRealTimeInventoryService
+{
+    @Autowired
+    private RealTimeInventoryMapper realTimeInventoryMapper;
+
+
+
+    /**
+     * 查询即时库存列表
+     *
+     * @param realTimeInventory 即时库存
+     * @return 即时库存
+     */
+    @Override
+    public List<RealTimeInventory> selectRealTimeInventoryList(RealTimeInventory realTimeInventory)
+    {
+        List<RealTimeInventory> realTimeInventories = realTimeInventoryMapper.selectRealTimeInventoryList(realTimeInventory);
+
+        return realTimeInventories;
+    }
+
+    @Override
+    public List<String> getSpecificationList(RealTimeInventory realTimeInventory) {
+
+        List<String> list = realTimeInventoryMapper.getSpecificationList(realTimeInventory);
+
+        return list;
+    }
+
+
+}
