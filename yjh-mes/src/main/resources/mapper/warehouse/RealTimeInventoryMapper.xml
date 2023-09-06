@@ -17,7 +17,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <sql id="selectRealTimeInventoryVo">
         SELECT
-                IFNULL(`intoG`.into_quantity, 0.0) - IFNULL(`outGG`.out_quantity, 0.0) aa,
+            0 + CAST(IFNULL(`intoG`.into_quantity, 0) - IFNULL(`outGG`.out_quantity, 0) AS CHAR) AS aa,
                 `intoG`.warehouse_id,
                 `intoG`.warehouse_name,
                 `intoG`.material_id,

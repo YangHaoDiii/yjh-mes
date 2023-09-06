@@ -34,7 +34,15 @@
     </el-form>
 
     <el-row :gutter="10" class="mb8">
-
+      <el-col :span="1.5">
+        <el-button
+          type="warning"
+          plain
+          icon="el-icon-download"
+          size="mini"
+          @click="handleExport"
+        >导出</el-button>
+      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -177,6 +185,12 @@ export default {
       });
       return sums;
     },
+    /** 导出按钮操作 */
+    handleExport() {
+      this.download('warehouse/inventory/export', {
+        ...this.queryParams
+      }, `即时库存${new Date().getTime()}.xlsx`)
+    }
   }
 };
 </script>
