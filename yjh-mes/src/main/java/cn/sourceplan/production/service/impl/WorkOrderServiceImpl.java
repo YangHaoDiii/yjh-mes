@@ -189,6 +189,11 @@ public class WorkOrderServiceImpl implements IWorkOrderService
         String entryWhereSql =
                 //根据工位ID查工单子表,
                 " and  b.station_id =  "+stationId ;
+                //根据设备ID查工单子表
+                if(StringUtils.isNotBlank(String.valueOf(sysUserStation.getEquipmentId()))){
+                    entryWhereSql+= " and  b.machine_id =  "+sysUserStation.getEquipmentId() ;
+                }
+
         //有可能工单主表处于未完成状态，但是明细已经完成
         if(mobileStatus.equals("B")){
             entryWhereSql+= " AND  ( b.`STATUS` is null or  b. `STATUS`!= 'B'  )  "

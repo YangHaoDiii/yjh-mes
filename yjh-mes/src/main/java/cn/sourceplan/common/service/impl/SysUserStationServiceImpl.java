@@ -117,10 +117,8 @@ public class SysUserStationServiceImpl implements ISysUserStationService
             return insertSysUserStation(sysUserStation);
         }else{
             //修改
-            SysUserStation oldSysUserStation = s;
-            oldSysUserStation.setStationId(sysUserStation.getStationId());
-            oldSysUserStation.setStationName(sysUserStation.getStationName());
-            return updateSysUserStation(oldSysUserStation);
+            sysUserStation.setId(s.getId());
+            return updateSysUserStation(sysUserStation);
         }
 
     }

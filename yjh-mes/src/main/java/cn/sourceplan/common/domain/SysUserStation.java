@@ -71,6 +71,11 @@ public class SysUserStation
     @TableField(exist = false)
     private String workshopName;
 
+    /** 设备ID */
+    private Long equipmentId;
 
+    /** 设备 */
+    @Excel(name = "设备")
+    private String equipmentName;
 
 }

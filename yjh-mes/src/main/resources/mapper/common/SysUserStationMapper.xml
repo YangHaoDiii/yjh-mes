@@ -12,8 +12,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </delete>
 
     <select id="getInfoByUserId"  parameterType="Long" resultType="SysUserStation">
-        select ss.workshop_name,s.* from sys_user_station s
+        select ss.workshop_name, s.* from sys_user_station s
         left join md_station ss on ss.id = s.station_id
+        left join dm_equipment md on md.id = s.equipment_id
         where user_id =#{userId}
         order by update_time desc limit 1
     </select>
