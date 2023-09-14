@@ -3,6 +3,7 @@ package cn.sourceplan.warehouse.service;
 import java.util.List;
 
 import cn.sourceplan.warehouse.domain.ProcureInto;
+import cn.sourceplan.warehouse.domain.ProcureIntoEntry;
 
 /**
  * 采购入库单Service接口
@@ -26,7 +27,7 @@ public interface IProcureIntoService
      * @param procureInto 采购入库单
      * @return 采购入库单集合
      */
-    public List<ProcureInto> selectProcureIntoList(ProcureInto procureInto);
+    public List<ProcureIntoEntry> selectProcureIntoList(ProcureInto procureInto);
 
     /**
      * 新增采购入库单

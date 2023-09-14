@@ -92,16 +92,16 @@
           v-hasPermi="['warehouse:proPick:remove']"
         >删除</el-button>
       </el-col>
-<!--      <el-col :span="1.5">-->
-<!--        <el-button-->
-<!--          type="warning"-->
-<!--          plain-->
-<!--          icon="el-icon-download"-->
-<!--          size="mini"-->
-<!--          @click="handleExport"-->
-<!--          v-hasPermi="['warehouse:proPick:export']"-->
-<!--        >导出</el-button>-->
-<!--      </el-col>-->
+      <el-col :span="1.5">
+        <el-button
+          type="warning"
+          plain
+          icon="el-icon-download"
+          size="mini"
+          @click="handleExport"
+          v-hasPermi="['warehouse:proPick:export']"
+        >导出</el-button>
+      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -342,7 +342,7 @@ export default {
     handleExport() {
       this.download('warehouse/proPick/export', {
         ...this.queryParams
-      }, `proPick_${new Date().getTime()}.xlsx`)
+      }, `生产领料${new Date().getTime()}.xlsx`)
     },
     handleCheck(){
       //只有状态为待审核B的单据才能审核

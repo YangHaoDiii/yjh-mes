@@ -52,7 +52,7 @@ public class ProcureIntoServiceImpl implements IProcureIntoService
      * @return 采购入库单
      */
     @Override
-    public List<ProcureInto> selectProcureIntoList(ProcureInto procureInto)
+    public List<ProcureIntoEntry> selectProcureIntoList(ProcureInto procureInto)
     {
         return procureIntoMapper.selectProcureIntoList(procureInto);
     }

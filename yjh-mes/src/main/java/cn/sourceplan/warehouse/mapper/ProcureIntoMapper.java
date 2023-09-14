@@ -3,6 +3,7 @@ package cn.sourceplan.warehouse.mapper;
 import java.util.List;
 
 import cn.sourceplan.warehouse.domain.ProcureInto;
+import cn.sourceplan.warehouse.domain.ProcureIntoEntry;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.springframework.stereotype.Repository;
 
@@ -29,7 +30,7 @@ public interface ProcureIntoMapper extends BaseMapper<ProcureInto>
      * @param procureInto 采购入库单
      * @return 采购入库单集合
      */
-    List<ProcureInto> selectProcureIntoList(ProcureInto procureInto);
+    List<ProcureIntoEntry> selectProcureIntoList(ProcureInto procureInto);
 
     /**
      * 删除采购入库单

@@ -3,6 +3,7 @@ package cn.sourceplan.warehouse.controller;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
+import cn.sourceplan.warehouse.domain.ProcureIntoEntry;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -41,7 +42,7 @@ public class ProcureIntoController extends BaseController
     public TableDataInfo list(ProcureInto procureInto)
     {
         startPage();
-        List<ProcureInto> list = procureIntoService.selectProcureIntoList(procureInto);
+        List<ProcureIntoEntry> list = procureIntoService.selectProcureIntoList(procureInto);
         return getDataTable(list);
     }
 
@@ -52,8 +53,8 @@ public class ProcureIntoController extends BaseController
     @PostMapping("/export")
     public void export(HttpServletResponse response, ProcureInto procureInto)
     {
-        List<ProcureInto> list = procureIntoService.selectProcureIntoList(procureInto);
-        ExcelUtil<ProcureInto> util = new ExcelUtil<ProcureInto>(ProcureInto.class);
+        List<ProcureIntoEntry> list = procureIntoService.selectProcureIntoList(procureInto);
+        ExcelUtil<ProcureIntoEntry> util = new ExcelUtil<>(ProcureIntoEntry.class);
         util.exportExcel(response, list, "采购入库单数据");
     }
 

@@ -67,16 +67,16 @@
           v-hasPermi="['warehouse:procureInto:remove']"
         >删除</el-button>
       </el-col>
-<!--      <el-col :span="1.5">-->
-<!--        <el-button-->
-<!--          type="warning"-->
-<!--          plain-->
-<!--          icon="el-icon-download"-->
-<!--          size="mini"-->
-<!--          @click="handleExport"-->
-<!--          v-hasPermi="['warehouse:procureInto:export']"-->
-<!--        >导出</el-button>-->
-<!--      </el-col>-->
+      <el-col :span="1.5">
+        <el-button
+          type="warning"
+          plain
+          icon="el-icon-download"
+          size="mini"
+          @click="handleExport"
+          v-hasPermi="['warehouse:procureInto:export']"
+        >导出</el-button>
+      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -357,7 +357,7 @@ export default {
     handleExport() {
       this.download('warehouse/procureInto/export', {
         ...this.queryParams
-      }, `procureInto_${new Date().getTime()}.xlsx`)
+      }, `采购入库${new Date().getTime()}.xlsx`)
     }
   }
 };

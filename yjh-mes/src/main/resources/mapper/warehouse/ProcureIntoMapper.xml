@@ -96,7 +96,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectProcureIntoVo"/>
         from wm_procure_into a
         left join wm_procure_into_entry b on b.main_id = a.id
-
         <where>
             <if test="number != null  and number != ''"> and a.number = #{number}</if>
             <if test="supplierId != null "> and a.supplier_id = #{supplierId}</if>

@@ -19,9 +19,6 @@ public class RealTimeInventory extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
 
-    @Excel(name = "数量")
-    private BigDecimal quantity;
-
     /** 仓库ID */
     private Long warehouseId;
 
@@ -47,5 +44,8 @@ public class RealTimeInventory extends BaseEntity
     /** 单位名称 */
     @Excel(name = "规格型号")
     private String specification;
+
+    @Excel(name = "数量")
+    private BigDecimal quantity;
 
 }
