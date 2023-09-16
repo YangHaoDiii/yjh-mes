@@ -15,6 +15,11 @@
                 <el-input style="width: 105px" v-model="scope.row.materialName" :disabled="true"/>
               </template>
             </el-table-column>
+            <el-table-column label="版型" align="center" :width="150">
+              <template slot-scope="scope">
+                <el-input style="width: 105px" v-model="scope.row.extendFieldJson.banxing" :disabled="true"/>
+              </template>
+            </el-table-column>
             <el-table-column label="型号" align="center" :width="180">
               <template slot-scope="scope">
                 <el-form-item label-width="0" style="margin-bottom: 7px;" :rules="rules.specification"
@@ -423,7 +428,6 @@ export default {
           workOrder.reportEntryList = [];
           workOrder.proStatus = 'A';
           workOrder.annex = soe.salOrder.annex;
-          workOrder.fie = soe.salOrder.annex;
           workOrder.extendFieldJson = soe.extendFieldJson;
           this.form.workOrderList.push(workOrder);
         }

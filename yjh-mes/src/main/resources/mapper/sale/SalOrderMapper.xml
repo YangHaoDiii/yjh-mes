@@ -151,4 +151,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         delete from sal_order_entry where main_id = #{mainId}
     </delete>
 
+    <!-- 查询已发货数量 -->
+    <select id="selectSaleOutQuantity" parameterType="Long" resultType="Float">
+        select SUM(quantity) from
+            wm_sale_out_entry soe
+                left join wm_sale_out so on so.id = soe.main_id
+        where so.`status` ='A' and soe.sale_order_entry_id = #{orderEntryId}
+    </select>
+
 </mapper>

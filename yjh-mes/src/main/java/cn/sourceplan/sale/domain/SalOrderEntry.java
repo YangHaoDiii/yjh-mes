@@ -138,5 +138,8 @@ public class SalOrderEntry extends BaseEntity
     @TableField(exist = false)
     private JSONObject extendFieldJson;
 
+    /** 已出库数量 */
+    @TableField(exist = false)
+    private Float saleOutQuantity;
 
 }

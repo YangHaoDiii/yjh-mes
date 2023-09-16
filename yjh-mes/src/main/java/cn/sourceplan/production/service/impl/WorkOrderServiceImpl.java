@@ -251,6 +251,10 @@ public class WorkOrderServiceImpl implements IWorkOrderService
         JSONArray workOrderList = jsonObject.getJSONArray("workOrderList");
         JSONObject workOrderJson =  workOrderList.getJSONObject(0);
         WorkOrder workOrder = JSON.toJavaObject(workOrderJson, WorkOrder.class);
+        JSONObject woJB = workOrder.getExtendFieldJson();
+        if(woJB!=null){
+            workOrder.setExtendField(woJB.toJSONString());
+        }
         List<WorkOrderEntry>  entryList = new ArrayList<>();
         JSONArray pickEntryListJ = workOrderJson.getJSONArray("pickEntryList");
         for (int j = 0; j < pickEntryListJ.size(); j++) {
@@ -274,6 +278,7 @@ public class WorkOrderServiceImpl implements IWorkOrderService
         StringBuilder sb = new StringBuilder();
 
         JSONArray jArr = new JSONArray();
+        String annex ="";
         for (int i = 0; i < workOrderList.size(); i++) {
             JSONObject woJson =  workOrderList.getJSONObject(i);
             JSONObject sourceInfo = woJson.getJSONObject("sourceInfo");
@@ -282,12 +287,16 @@ public class WorkOrderServiceImpl implements IWorkOrderService
             WorkOrder wo = JSON.toJavaObject(woJson, WorkOrder.class);
             sb.append(wo.getSpecification()).append(",");
             num=num.add(wo.getQuantity());
+            if(StringUtils.isNotBlank(wo.getAnnex())){
+                annex+=wo.getAnnex()+",";
+            }
         }
         JSONObject j = new JSONObject();
         j.put("saleOrderEntryId",jArr);
         workOrder.setSourceInfo(j.toString());
         workOrder.setSpecification(sb.toString());
         workOrder.setQuantity(num);
+        workOrder.setAnnex(annex);
         workOrderL.add(workOrder);
         batchInsertWorkOrder(workOrderL);
         return AjaxResult.success();

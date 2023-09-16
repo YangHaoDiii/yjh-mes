@@ -44,6 +44,8 @@ public class FieldExtendServiceImpl implements IFieldExtendService
     public List<FieldExtend> selectFieldExtendList(FieldExtend fieldExtend)
     {
         QueryWrapper<FieldExtend> qw = new QueryWrapper<>(fieldExtend);
+        qw.orderByAsc("sort");
+        qw.ne("status","1");
         return fieldExtendMapper.selectList(qw);
     }
 

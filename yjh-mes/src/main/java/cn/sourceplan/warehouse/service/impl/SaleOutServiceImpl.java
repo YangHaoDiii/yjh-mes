@@ -278,9 +278,14 @@ public class SaleOutServiceImpl implements ISaleOutService
 
                     SalOrderEntry salOrderEntry = salOrderEntryMapper.selectById(saleOrderEntryId);
                     //子表发货日期  deliveryDate
-                    //主表状态 status =C
+                    //主表状态 判断是部分发货还是已全部发货 C全部发货  E部分发货
+                    Float aFloat = salOrderMapper.selectSaleOutQuantity(salOrderEntry.getId());
+                    salOrderEntry.setSaleOutQuantity(aFloat==null?0F:aFloat);
                     salOrderEntry.setDeliveryDate(saleOut.getOutTime());
-                    salOrderEntry.setStatus("C");
+                    BigDecimal quantity = salOrderEntry.getQuantity();
+                    quantity=quantity.subtract(saleOutEntry.getQuantity());
+                    BigDecimal bFloat = new BigDecimal(aFloat==null?0F:aFloat);
+                    salOrderEntry.setStatus(quantity.compareTo(bFloat)==1?"E":"C");
                     salOrderEntryMapper.updateById(salOrderEntry);
 
                     //回写生产订单状态为已发货状态 F

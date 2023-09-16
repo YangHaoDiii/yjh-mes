@@ -19,4 +19,6 @@ public interface SalOrderEntryMapper extends BaseMapper<SalOrderEntry> {
      * @return 影响行数
      */
     Integer insertBatchSomeColumn(Collection<SalOrderEntry> entityList);
+
+
 }

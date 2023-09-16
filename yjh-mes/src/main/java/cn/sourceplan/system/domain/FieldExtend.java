@@ -75,4 +75,7 @@ public class FieldExtend extends BaseEntity
     /** 排序 */
     @Excel(name = "宽度")
     private Integer width;
+
+    /** 是否系统字段 */
+    private String isSystem;
 }

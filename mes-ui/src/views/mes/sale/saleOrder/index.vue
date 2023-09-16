@@ -145,58 +145,37 @@
           :disabled="multiple"
         >发货出库</el-button>
       </el-col>
+      <el-col :span="1.5">
+        <el-button
+          plain
+          type="primary"
+          size="mini"
+          @click="openSalOutForm()"
+          :disabled="multiple"
+        >修改状态</el-button>
+      </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="saleOrderList" @selection-change="handleSelectionChange"   @row-click="onRowClick" highlight-current-row>
+    <el-table v-loading="loading" :data="saleOrderList" @selection-change="handleSelectionChange"   @row-click="onRowClick" highlight-current-row class="tableBox" height="550" >
       <el-table-column type="selection" width="40" align="center" />
-      <el-table-column label="销售日期" align="center" prop="salOrder.saleDate" width="110">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.salOrder.saleDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="客户" align="center" prop="salOrder.customerName" width="200"/>
-      <el-table-column label="合同编号" align="center" prop="salOrder.number" width="80"/>
-      <el-table-column label="产品" align="center" prop="materialName"width="150" />
-      <el-table-column label="规格型号" align="center" prop="materialSpecification" width="150" />
-      <!--   天润项目自定义字段   -->
-      <el-table-column label="粘度" align="center"  width="100">
-        <template slot-scope="scope">
-          <span> {{scope.row.extendFieldJson.viscosity}}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="数量" align="center" >
-        <template slot-scope="scope">
-          <span> {{scope.row.quantity}} ({{scope.row.unitName}})</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="状态" align="center" prop="status" >
-        <template v-slot="scope">
-          <dict-tag :options="dict.type.salorder_status" :value="scope.row.status"/>
-        </template>
-      </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" width="180"/>
-      <el-table-column label="发货日期" align="center" prop="deliveryDate" />
-      <el-table-column label="需求日期" align="center" prop="deliveryDate" />
+      <div v-for="(item,index) in entryFieldExtendList" >
 
-<!--  生产部分不应显示金额    <el-table-column label="单价" align="center" prop="price" />
-      <el-table-column label="金额" align="center" prop="totalPrice" />
-      <el-table-column label="销售部门" align="center" prop="salOrder.deptName" />
-      <el-table-column label="产品编号" align="center" prop="materialNumber" />
-      <el-table-column label="销售员" align="center" prop="salOrder.userName" />
-      -->
-    <!--  显示扩展字段    -->
-      <div v-for="(item,index) in entryFieldExtendList">
-          <!--  天润项目中使用，粘度字段位置不能在最后        -->
-          <div  v-if="item.fieldName!='粘度'">
-          <el-table-column :label="item.fieldName" align="center"  >
+          <el-table-column :label="item.fieldName" align="center"  :width="item.width" show-overflow-tooltip='true' >
             <template slot-scope="scope">
-              <span> {{scope.row.extendFieldJson[item.field]}}</span>
+              <!--  动态属性        -->
+              <span v-if="item.type==='date'">
+                  {{ parseTime(fieldFormat(scope.row,item), '{y}-{m}-{d}') }}
+              </span>
+              <span v-else-if="item.type==='dict'">
+                  <dict-tag :options="dict.type.salorder_status" :value="fieldFormat(scope.row,item)"/>
+              </span>
+              <span v-else>{{fieldFormat(scope.row,item)}}</span>
             </template>
           </el-table-column>
-          </div>
       </div>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="100">
+
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" >
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -288,7 +267,7 @@ export default {
       // 查询参数
       queryParams: {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 100,
         number: null,
         statusArr: ['A','B'],
         status:null,
@@ -524,14 +503,43 @@ export default {
         this.processReportListTMP =[{}];
         console.log("res====>",res)
       })
+    },
+    fieldFormat(row,item){
+      if(item.isSystem==='Y'){
+        //系统自带属性
+        //没有子属性
+        let arr = item.field.split(".");
+        if (arr.length<=1){
+          return row[item.field];
+        }else{
+          let aon =arr[0];
+          let son = arr[1];
+          return row[aon][son];
+        }
+      }else{
+        return row.extendFieldJson[item.field]
+      }
+
     }
   }
 };
 </script>
-<style>
+<style lang="scss">
 /* 用来设置当前页面element全局table 选中某行时的背景色*/
 .el-table__body tr.current-row>td{
   background-color: #f19944 !important;
   /* color: #f19944; */  /* 设置文字颜色，可以选择不设置 */
+}
+.tableBox {
+  th {
+    padding: 0 !important;
+    height: 15px;
+    line-height: 15px;
+  }
+  td {
+    padding: 0 !important;
+    height: 15px;
+    line-height: 15px;
+  }
 }
 </style>

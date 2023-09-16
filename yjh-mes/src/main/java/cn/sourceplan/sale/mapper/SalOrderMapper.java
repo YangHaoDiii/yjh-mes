@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import cn.sourceplan.sale.domain.SalOrder;
+import org.apache.ibatis.annotations.Param;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -54,4 +55,7 @@ public interface SalOrderMapper extends BaseMapper<SalOrder>
      * @return 结果
      */
     int deleteSalOrderEntryByMainId(Long id);
+
+
+    Float selectSaleOutQuantity (@Param("orderEntryId") Long orderEntryId);
 }

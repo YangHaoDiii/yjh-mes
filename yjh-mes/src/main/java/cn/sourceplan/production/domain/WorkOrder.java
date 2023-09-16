@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Date;
 
 import cn.sourceplan.sale.domain.SalOrder;
+import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.annotation.*;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
@@ -140,5 +141,17 @@ public class WorkOrder extends BaseEntity
     /** 对应销售订单 */
     @TableField(exist = false)
     private SalOrder salOrder;
+
+    /** 扩展字段 */
+    private String extendField;
+
+    public void setExtendField(String extendField) {
+        this.extendField = extendField;
+        this.extendFieldJson = JSONObject.parseObject(extendField);
+    }
+
+    /** 扩展字段 String转json*/
+    @TableField(exist = false)
+    private JSONObject extendFieldJson;
 
 }
