@@ -127,9 +127,7 @@ public class SaleOutEntry extends BaseEntity
     @Excel(name = "副单位")
     private String deputyUnit;
 
-    /** 扩展字段 */
-    @Excel(name = "扩展字段")
-    private String extendField;
+
 
     /** 副单位数量 */
     @Excel(name = "副单位数量")
@@ -137,6 +135,10 @@ public class SaleOutEntry extends BaseEntity
 
     @TableField(exist = false)
     private SaleOut saleOut ;
+
+    /** 扩展字段 */
+    @Excel(name = "扩展字段")
+    private String extendField;
 
     public void setExtendField(String extendField) {
         this.extendField = extendField;

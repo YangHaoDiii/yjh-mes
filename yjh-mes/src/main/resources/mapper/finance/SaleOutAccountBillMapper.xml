@@ -56,14 +56,25 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="saleAmount"    column="sub_sale_amount"    />
         <result property="discountAmount"    column="sub_discount_amount"    />
         <result property="discountRate"    column="sub_discount_rate"    />
+        <result property="extendField"    column="sub_extend_field"    />
         <association property="saleOutAccountBill"
                      javaType="cn.sourceplan.finance.domain.SaleOutAccountBill" resultMap="SaleOutAccountBillResult">
         </association>
     </resultMap>
 
     <sql id="selectSaleOutAccountBillVo">
-        select a.id, a.number, a.status, a.ship_location, a.method, a.customer_id, a.customer_name, a.invoice_mark, a.logistics_info, a.keeper_id, a.keeper_name, a.checker, a.check_date, a.out_time, a.remark, a.create_by, a.create_time, a.update_by, a.update_time, a.standard_amount, a.sale_amount, a.discount_amount, a.discount_rate, a.sale_out_number, a.sale_out_id,
-               b.id as sub_id, b.sort as sub_sort, b.main_id as sub_main_id, b.material_id as sub_material_id, b.material_number as sub_material_number, b.material_name as sub_material_name, b.specification as sub_specification, b.material_unit_id as sub_material_unit_id, b.material_unit_name as sub_material_unit_name, b.quantity as sub_quantity, b.deputy_unit as sub_deputy_unit, b.deputy_unit_quantity as sub_deputy_unit_quantity, b.remark as sub_remark, b.standard_price as sub_standard_price, b.standard_amount as sub_standard_amount, b.sale_price as sub_sale_price, b.sale_amount as sub_sale_amount, b.discount_amount as sub_discount_amount, b.discount_rate as sub_discount_rate</sql>
+        select a.id, a.number, a.status, a.ship_location, a.method,
+               a.customer_id, a.customer_name, a.invoice_mark, a.logistics_info, a.keeper_id,
+               a.keeper_name, a.checker, a.check_date, a.out_time, a.remark,
+               a.create_by, a.create_time, a.update_by, a.update_time, a.standard_amount,
+               a.sale_amount, a.discount_amount, a.discount_rate, a.sale_out_number, a.sale_out_id,
+
+               b.id as sub_id, b.sort as sub_sort, b.main_id as sub_main_id, b.material_id as sub_material_id, b.material_number as sub_material_number,
+               b.material_name as sub_material_name, b.specification as sub_specification, b.material_unit_id as sub_material_unit_id, b.material_unit_name as sub_material_unit_name, b.quantity as sub_quantity,
+               b.deputy_unit as sub_deputy_unit, b.deputy_unit_quantity as sub_deputy_unit_quantity, b.remark as sub_remark, b.standard_price as sub_standard_price, b.standard_amount as sub_standard_amount,
+               b.sale_price as sub_sale_price, b.sale_amount as sub_sale_amount, b.discount_amount as sub_discount_amount, b.discount_rate as sub_discount_rate,
+               b.extend_field as sub_extend_field
+               </sql>
 
     <select id="selectSaleOutAccountBillList" parameterType="SaleOutAccountBill" resultMap="SaleOutAccountEntryResult">
         <include refid="selectSaleOutAccountBillVo"/>

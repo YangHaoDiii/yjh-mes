@@ -18,3 +18,25 @@ export function selectDictLabel(datas, value) {
   return actions.join('');
 }
 
+// 格式化自定义字段
+export function fieldFormat(row,item){
+  if(item.isSystem==='Y'){
+    //系统自带属性
+    //没有子属性
+    let arr = item.field.split(".");
+    if (arr.length<=1){
+      return row[item.field];
+    }else{
+      let aon =arr[0];
+      let son = arr[1];
+      return row[aon][son];
+    }
+  }else{
+    return row.extendFieldJson==null?'':row.extendFieldJson[item.field]
+  }
+}
+
+// 格式化字典类型的自定义字段
+export function dictFormat(item){
+  return item.type.replace("dict:","");
+}

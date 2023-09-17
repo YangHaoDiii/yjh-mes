@@ -80,60 +80,33 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="saleOutList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="saleOutList" @selection-change="handleSelectionChange" class="tableBox">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="出库单号" align="center" prop="saleOut.number" width="100"/>
-      <el-table-column label="出库时间" align="center" prop="saleOut.outTime" width="100">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.saleOut.outTime, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="客户" align="center" prop="saleOut.customerName" width="200"/>
-      <el-table-column label="收货单位" align="center" prop="saleOut.shipLocation" width="80"/>
-      <el-table-column label="产品" align="center" prop="materialName" width="150"/>
-      <el-table-column label="规格型号" align="center" prop="specification" width="150"/>
-      <!--   天润项目自定义字段   -->
-      <el-table-column label="粘度" align="center"  width="100">
-        <template slot-scope="scope">
-          <span> {{scope.row.extendFieldJson.viscosity}}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="数量" align="center" width="90">
-        <template slot-scope="scope">
-          <span> {{scope.row.quantity}} ({{scope.row.materialUnitName}})</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="出库仓库" align="center" prop="saleOut.warehouseName" width="80"/>
-      <el-table-column label="单价" align="center" prop="price" width="75"/>
-      <el-table-column label="金额" align="center" prop="amount" width="75" />
+      <div v-for="(item,index) in entryFieldExtendList" >
+        <el-table-column :label="item.fieldName" align="center"  :width="item.width" show-overflow-tooltip='true' >
+          <template slot-scope="scope">
+            <!--  动态属性        -->
+            <span v-if="item.type==='date'">
+                  {{ parseTime(fieldFormat(scope.row,item), '{y}-{m}-{d}') }}
+            </span>
+            <span v-else-if="item.type.includes('dict:')">
+                  <dict-tag :options="dict.type[dictFormat(item)]" :value="fieldFormat(scope.row,item)"/>
+            </span>
+            <span v-else-if="item.type==='annex'">
+                   <el-link type="primary" @click="fileDownload(scope.row)">{{fieldFormat(scope.row,item)!=null?'下载':''}}</el-link>
+            </span>
+            <span v-else>{{fieldFormat(scope.row,item)}}</span>
+          </template>
+        </el-table-column>
+      </div>
 <!--      <el-table-column label="副单位" align="center" prop="deputyUnit" />-->
 <!--      <el-table-column label="副单位数量" align="center" prop="deputyUnitQuantity" />-->
-      <div v-for="(item,index) in entryFieldExtendList">
-        <!--  天润项目中使用，粘度字段位置不能在最后        -->
-        <div  v-if="item.fieldName!='粘度'">
-          <el-table-column :label="item.fieldName" align="center"  >
-            <template slot-scope="scope">
-              <span> {{scope.row.extendFieldJson[item.field]}}</span>
-            </template>
-          </el-table-column>
-        </div>
-      </div>
 <!--      <el-table-column label="开票标记" align="center" prop="saleOut.invoiceMark" >-->
 <!--        <template slot-scope="scope">-->
 <!--          <dict-tag :options="dict.type.invoice_mark" :value="scope.row.saleOut.invoiceMark"/>-->
 <!--        </template>-->
 <!--      </el-table-column>-->
-<!--      <el-table-column label="销售方式" align="center" prop="saleOut.method" >-->
-<!--        <template slot-scope="scope">-->
-<!--          <dict-tag :options="dict.type.procure_method" :value="scope.row.saleOut.method"/>-->
-<!--        </template>-->
-<!--      </el-table-column>-->
-<!--      <el-table-column label="状态" align="center" prop="saleOut.status" >-->
-<!--        <template slot-scope="scope">-->
-<!--          <dict-tag :options="dict.type.bill_status" :value="scope.row.saleOut.status"/>-->
-<!--        </template>-->
-<!--      </el-table-column>-->
-      <el-table-column label="备注" align="center" prop="saleOut.remark" />
+<!--      <el-table-column label="备注" align="center" prop="saleOut.remark" />-->
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="100">
         <template slot-scope="scope">
           <el-button
@@ -162,13 +135,13 @@
       @pagination="getList"
     />
 
-
   </div>
 </template>
 
 <script>
 import { listSaleOut, getSaleOut, delSaleOut, addSaleOut, updateSaleOut } from "@/api/mes/warehouse/saleOut";
 import { listFieldExtend } from "@/api/mes/system/fieldExtend";
+import {dictFormat, fieldFormat} from "@/utils/jinzhong";
 export default {
   name: "SaleOut",
   dicts: ['bill_status','invoice_mark','procure_method'],
@@ -235,8 +208,8 @@ export default {
     };
   },
   created() {
-    this.getList();
     this.getFieldExtendList();
+    this.getList();
   },
   methods: {
     /** 查询销售出库单主表列表 */
@@ -346,7 +319,27 @@ export default {
       this.download('warehouse/saleOut/export', {
         ...this.queryParams
       }, `saleOut_${new Date().getTime()}.xlsx`)
+    },
+    fieldFormat(row,item){
+      return fieldFormat(row,item);
+    },
+    dictFormat(item){
+      return dictFormat(item);
     }
   }
 };
 </script>
+<style lang="scss">
+.tableBox {
+  th {
+    padding: 0 !important;
+    height: 15px;
+    line-height: 15px;
+  }
+  td {
+    padding: 0 !important;
+    height: 15px;
+    line-height: 15px;
+  }
+}
+</style>

@@ -120,28 +120,31 @@
 
     <el-table v-loading="loading" :data="saleOutAccountBillList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="出库单编号" align="center" prop="saleOutAccountBill.saleOutNumber" width="120" />
-      <el-table-column label="客户" align="center" prop="saleOutAccountBill.customerName" width="120" />
-      <el-table-column label="收货车间" align="center" prop="saleOutAccountBill.shipLocation" width="80" />
-      <el-table-column label="产品" align="center" prop="materialName" width="150" />
-      <el-table-column label="规格型号" align="center" prop="specification" width="150"/>
-      <el-table-column label="单位" align="center" prop="materialUnitName" width="70"/>
-      <el-table-column label="数量" align="center" prop="quantity" width="100"/>
-      <el-table-column label="标准金额" align="center" prop="standardAmount" width="120"/>
-      <el-table-column label="销售金额" align="center" prop="saleAmount" width="120"/>
-      <el-table-column label="折扣金额" align="center" prop="discountAmount" width="120" />
-      <el-table-column label="折扣率" align="center" prop="discountRate" width="100"/>
-      <el-table-column label="开票标记" align="center" prop="saleOutAccountBill.invoiceMark">
-        <template slot-scope="scope">
-          <dict-tag :options="dict.type.invoice_mark" :value="scope.row.saleOutAccountBill.invoiceMark"/>
-        </template>
-      </el-table-column>
-      <el-table-column label="状态" align="center" prop="saleOutAccountBill.status">
-        <template slot-scope="scope">
-          <dict-tag :options="dict.type.bill_status" :value="scope.row.saleOutAccountBill.status"/>
-        </template>
-      </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <div v-for="(item,index) in entryFieldExtendList" >
+        <el-table-column :label="item.fieldName" align="center"  :width="item.width" show-overflow-tooltip='true' >
+          <template slot-scope="scope">
+            <!--  动态属性        -->
+            <span v-if="item.type==='date'">
+                  {{ parseTime(fieldFormat(scope.row,item), '{y}-{m}-{d}') }}
+            </span>
+            <span v-else-if="item.type.includes('dict:')">
+                  <dict-tag :options="dict.type[dictFormat(item)]" :value="fieldFormat(scope.row,item)"/>
+            </span>
+            <span v-else>{{fieldFormat(scope.row,item)}}</span>
+          </template>
+        </el-table-column>
+      </div>
+<!--      <el-table-column label="开票标记" align="center" prop="saleOutAccountBill.invoiceMark">-->
+<!--        <template slot-scope="scope">-->
+<!--          <dict-tag :options="dict.type.invoice_mark" :value="scope.row.saleOutAccountBill.invoiceMark"/>-->
+<!--        </template>-->
+<!--      </el-table-column>-->
+<!--      <el-table-column label="状态" align="center" prop="saleOutAccountBill.status">-->
+<!--        <template slot-scope="scope">-->
+<!--          <dict-tag :options="dict.type.bill_status" :value="scope.row.saleOutAccountBill.status"/>-->
+<!--        </template>-->
+<!--      </el-table-column>-->
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="100">
         <template slot-scope="scope">
 <!--          <el-button-->
 <!--            size="mini"-->
@@ -364,7 +367,8 @@
 
 <script>
 import { listSaleOutAccountBill, getSaleOutAccountBill, delSaleOutAccountBill, addSaleOutAccountBill, updateSaleOutAccountBill } from "@/api/mes/finance/saleOutAccountBill";
-
+import {dictFormat, fieldFormat} from "@/utils/jinzhong";
+import { listFieldExtend } from "@/api/mes/system/fieldExtend";
 export default {
   name: "SaleOutAccountBill",
   dicts: ['invoice_mark', 'procure_method', 'bill_status'],
@@ -397,7 +401,7 @@ export default {
       // 查询参数
       queryParams: {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 30,
         number: null,
         status: null,
         method: null,
@@ -431,10 +435,12 @@ export default {
         discountRate: [
           { required: true, message: "折扣率不能为空", trigger: "blur" }
         ],
-      }
+      },
+      entryFieldExtendList:{}
     };
   },
   created() {
+    this.getFieldExtendList();
     this.getList();
   },
   methods: {
@@ -449,6 +455,13 @@ export default {
       listSaleOutAccountBill(this.queryParams).then(response => {
         this.saleOutAccountBillList = response.rows;
         this.total = response.total;
+        this.loading = false;
+      });
+    },
+    getFieldExtendList(){
+      //获取销售订单子表扩展字段结构
+      listFieldExtend({pageSize: 99999,sourceBill:'saleOutAccountEntry'}).then(response => {
+        this.entryFieldExtendList = response.rows;
         this.loading = false;
       });
     },
@@ -601,6 +614,12 @@ export default {
       this.download('finance/saleOutAccountBill/export', {
         ...this.queryParams
       }, `saleOutAccountBill_${new Date().getTime()}.xlsx`)
+    },
+    fieldFormat(row,item){
+      return fieldFormat(row,item);
+    },
+    dictFormat(item){
+      return dictFormat(item);
     }
   }
 };

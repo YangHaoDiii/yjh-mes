@@ -167,15 +167,15 @@
               <span v-if="item.type==='date'">
                   {{ parseTime(fieldFormat(scope.row,item), '{y}-{m}-{d}') }}
               </span>
-              <span v-else-if="item.type==='dict'">
-                  <dict-tag :options="dict.type.salorder_status" :value="fieldFormat(scope.row,item)"/>
+              <span v-else-if="item.type.includes('dict:')">
+                  <dict-tag :options="dict.type[dictFormat(item)]" :value="fieldFormat(scope.row,item)"/>
               </span>
               <span v-else>{{fieldFormat(scope.row,item)}}</span>
             </template>
           </el-table-column>
       </div>
 
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" >
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="100">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -239,6 +239,7 @@ import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 import MaterialSelect  from "@/components/mes/materialSelect.vue";
 import { listFieldExtend } from "@/api/mes/system/fieldExtend";
 import { listProcess } from "@/api/mes/production/process";
+import { fieldFormat,dictFormat } from '@/utils/jinzhong'
 export default {
   name: "SaleOrder",
   components: { Treeselect,MaterialSelect },
@@ -505,21 +506,10 @@ export default {
       })
     },
     fieldFormat(row,item){
-      if(item.isSystem==='Y'){
-        //系统自带属性
-        //没有子属性
-        let arr = item.field.split(".");
-        if (arr.length<=1){
-          return row[item.field];
-        }else{
-          let aon =arr[0];
-          let son = arr[1];
-          return row[aon][son];
-        }
-      }else{
-        return row.extendFieldJson[item.field]
-      }
-
+      return fieldFormat(row,item);
+    },
+    dictFormat(item){
+      return dictFormat(item);
     }
   }
 };

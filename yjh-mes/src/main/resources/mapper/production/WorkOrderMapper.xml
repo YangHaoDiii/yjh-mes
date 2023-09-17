@@ -33,6 +33,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="repairFlag"    column="repair_flag"    />
         <result property="priority"    column="priority"    />
         <result property="annex"    column="annex"    />
+        <result property="extendField"    column="extend_field"    />
         <association property="workOrderEntryList"
                      javaType="java.util.List"
                      resultMap="WorkOrderEntryResult">
@@ -82,7 +83,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             a.material_unit_id, a.material_unit_name, a.quantity, a.begin_pro_date, a.plan_finish_date,
             a.real_finish_date, a.pro_status, a.remark, a.create_by, a.create_time,
             a.update_by, a.update_time, a.status,a.specification,a.is_postpone,a.priority,a.annex,
-            a.repair_flag,
+            a.repair_flag,a.extend_field,
             b.id as sub_id, b.workshop_id as sub_workshop_id, b.workshop_name as sub_workshop_name, b.station_id as sub_station_id, b.station_name as sub_station_name,
             b.workorder_id as sub_workorder_id, b.process_id as sub_process_id, b.process_name as sub_process_name, b.sort as sub_sort ,b.qc_type as sub_qc_type,
             b.first_qc_quantity as sub_first_qc_quantity,

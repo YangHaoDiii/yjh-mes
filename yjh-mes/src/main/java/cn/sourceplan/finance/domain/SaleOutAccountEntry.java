@@ -3,6 +3,7 @@ package cn.sourceplan.finance.domain;
 import java.math.BigDecimal;
 
 import cn.sourceplan.common.annotation.Excels;
+import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -99,6 +100,17 @@ public class SaleOutAccountEntry extends BaseEntity
     @Excel(name = "折扣率")
     private Double discountRate;
 
+    /** 扩展字段 */
+    @Excel(name = "扩展字段")
+    private String extendField;
 
+    public void setExtendField(String extendField) {
+        this.extendField = extendField;
+        this.extendFieldJson = JSONObject.parseObject(extendField);
+    }
+
+    /** 扩展字段 String转json*/
+    @TableField(exist = false)
+    private JSONObject extendFieldJson;
 
 }

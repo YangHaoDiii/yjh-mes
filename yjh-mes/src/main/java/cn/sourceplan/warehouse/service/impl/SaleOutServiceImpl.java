@@ -172,6 +172,7 @@ public class SaleOutServiceImpl implements ISaleOutService
             saleOutAccountEntry.setQuantity(quantity);
             saleOutAccountEntry.setSort(i+1);
             saleOutAccountEntry.setRemark(saleOutEntry.getRemark());
+            saleOutAccountEntry.setExtendField(saleOutEntry.getExtendField());
             //标准单价
             BigDecimal price = salOrderEntry.getPrice();
             saleOutAccountEntry.setStandardPrice(price);

@@ -130,44 +130,42 @@
     class="tableBox">
 
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="生产状态" align="center" prop="proStatus" >
-        <template v-slot="scope">
-          <dict-tag :options="dict.type.production_status" :value="scope.row.proStatus"/>
-        </template>
-      </el-table-column>
-      <el-table-column label="优先级" align="center" prop="priority" />
-      <el-table-column label="工单编号" align="center" prop="number" width="100"/>
-      <el-table-column label="产品名称" align="center" prop="materialName" width="150"/>
-      <el-table-column label="规格型号" align="center" prop="specification" width="150">
-        <template slot-scope="scope">
-          <el-row v-for="(item,index) in scope.row.specification.split(',')">
-            {{item}}
-          </el-row>
-        </template>
-      </el-table-column>
-      <el-table-column label="产品数量" align="center" prop="quantity" />
-      <el-table-column label="单位" align="center" prop="materialUnitName" />
-      <el-table-column label="计划完成日期" align="center" prop="planFinishDate" width="160">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.planFinishDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
+      <div v-for="(item,index) in fieldExtendList" >
+        <el-table-column :label="item.fieldName" align="center"  :width="item.width" show-overflow-tooltip='true' >
+          <template slot-scope="scope">
+            <!--  动态属性        -->
+            <span v-if="item.type==='date'">
+                  {{ parseTime(fieldFormat(scope.row,item), '{y}-{m}-{d}') }}
+            </span>
+            <span v-else-if="item.type.includes('dict:')">
+                  <dict-tag :options="dict.type[dictFormat(item)]" :value="fieldFormat(scope.row,item)"/>
+            </span>
+            <span v-else-if="item.type==='annex'">
+                   <el-link type="primary" @click="fileDownload(scope.row)">{{fieldFormat(scope.row,item)!=null?'下载':''}}</el-link>
+            </span>
+            <!--  规格信号样式换行处理    -->
+            <span v-else-if="item.field==='specification'">
+                <el-row v-for="(item,index) in scope.row.specification.split(',')">
+                  {{item}}
+                </el-row>
+            </span>
+            <span v-else>{{fieldFormat(scope.row,item)}}</span>
+          </template>
+        </el-table-column>
+      </div>
+
+<!--      <el-table-column label="优先级" align="center" prop="priority" />-->
 <!--      <el-table-column label="开始生产日期" align="center" prop="beginProDate" width="160">-->
 <!--        <template slot-scope="scope">-->
 <!--          <span>{{ parseTime(scope.row.beginProDate, '{y}-{m}-{d}') }}</span>-->
 <!--        </template>-->
 <!--      </el-table-column>-->
-      <el-table-column label="实际完成日期" align="center" prop="realFinishDate" width="160">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.realFinishDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="附件" align="center" prop="annex" >
-        <template slot-scope="scope">
-          <el-link type="primary" @click="fileDownload(scope.row)">下载</el-link>
-        </template>
-      </el-table-column>
-      <el-table-column label="备注" align="center" prop="remark" />
+<!--      <el-table-column label="实际完成日期" align="center" prop="realFinishDate" width="160">-->
+<!--        <template slot-scope="scope">-->
+<!--          <span>{{ parseTime(scope.row.realFinishDate, '{y}-{m}-{d}') }}</span>-->
+<!--        </template>-->
+<!--      </el-table-column>-->
+
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="100">
         <template slot-scope="scope">
           <el-button
@@ -262,6 +260,7 @@ import {
 import { listFieldExtend } from "@/api/mes/system/fieldExtend";
 import { listRoute,getRoute } from "@/api/mes/production/route";
 import {listProcess} from "@/api/mes/production/process";
+import {dictFormat, fieldFormat} from "@/utils/jinzhong";
 export default {
   name: "WorkOrder",
   dicts: ['production_status','sys_yes_no'],
@@ -344,6 +343,7 @@ export default {
         ]
       },
       activeName: 'first',
+      fieldExtendList:{},
       entryFieldExtendList:{},
       dialogVisible: false,
       fileList:[],
@@ -359,6 +359,12 @@ export default {
       this.loading = true;
       const  proStatusArr = this.queryParams.proStatusArr;
       this.queryParams.proStatus = proStatusArr.join(",");
+      //获取生产工单主表扩展字段结构
+      listFieldExtend({pageSize: 99999,sourceBill:'workOrder'}).then(response => {
+        this.fieldExtendList = response.rows;
+        this.loading = false;
+      });
+
       listWorkOrder(this.queryParams).then(response => {
         this.workOrderList=response.rows;
         console.log("this.workOrderList===>",this.workOrderList)
@@ -566,6 +572,12 @@ export default {
       this.fileList=annex.split(",");
       this.dialogVisible=true
     },
+    fieldFormat(row,item){
+      return fieldFormat(row,item);
+    },
+    dictFormat(item){
+      return dictFormat(item);
+    }
   }
 };
 </script>
