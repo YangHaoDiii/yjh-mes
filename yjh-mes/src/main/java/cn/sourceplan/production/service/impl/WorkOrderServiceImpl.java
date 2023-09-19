@@ -541,6 +541,9 @@ public class WorkOrderServiceImpl implements IWorkOrderService
             for (WorkOrderEntry workOrderEntry : workOrderEntryList)
             {
                 JSONObject extendFieldJson = workOrderEntry.getExtendFieldJson();
+                if(extendFieldJson==null){
+                    extendFieldJson=JSONObject.parseObject("{}");
+                }
                 workOrderEntry.setExtendField(extendFieldJson.toJSONString());
                 workOrderEntry.setWorkorderId(id);
                 list.add(workOrderEntry);

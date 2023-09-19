@@ -18,7 +18,7 @@ export function selectDictLabel(datas, value) {
   return actions.join('');
 }
 
-// 格式化自定义字段
+// 格式化自定义字段(获取字段值)
 export function fieldFormat(row,item){
   if(item.isSystem==='Y'){
     //系统自带属性
@@ -39,4 +39,14 @@ export function fieldFormat(row,item){
 // 格式化字典类型的自定义字段
 export function dictFormat(item){
   return item.type.replace("dict:","");
+}
+
+// 格式化表单里面自定义字段对应的prop属性(获取字段名)
+export function formPropFormat(item){
+  if(item.isSystem==='Y'){
+    //系统自带属性
+    return item.field;
+  }else{
+    return 'extendFieldJson[item.field]'
+  }
 }

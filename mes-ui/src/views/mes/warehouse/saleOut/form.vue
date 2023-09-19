@@ -147,112 +147,41 @@
           <el-button type="primary" icon="el-icon-plus" size="mini" @click="sortDown">下移</el-button>
         </el-col>
       </el-row>
-      <el-table :data="form.saleOutEntryList"  @selection-change="handleSelectionChange" ref="entryTable">
+      <el-table :data="form.saleOutEntryList"  @selection-change="handleSelectionChange" ref="entryTable" class="tableBox">
         <el-table-column type="selection" width="50" align="center" />
-        <el-table-column label="序号" prop="sort" width="50"  >
-          <template slot-scope="scope">
-            <el-form-item label-width="0"  style="margin-bottom: 12px;">
-              <el-input v-model="scope.row.sort"  :disabled="true" />
-            </el-form-item>
-          </template>
-        </el-table-column>
-        <el-table-column label="产品名"  width="240" >
-          <template slot-scope="scope">
-            <el-form-item   :prop="'saleOutEntryList.'+scope.$index+'.materialName'" :rules="rules.materialName" label-width="0"  style="margin-bottom: 12px;">
-              <el-input v-model="scope.row.materialName" placeholder="产品为必填项" >
-                <el-button slot="append" @click="handleSelectProduct(scope.row)" icon="el-icon-search"></el-button>
-              </el-input>
-            </el-form-item>
-          </template>
-        </el-table-column>
-        <el-table-column label="产品编号" prop="materialNumber" width="120">
-          <template slot-scope="scope">
-            <el-form-item label-width="0"  style="margin-bottom: 12px;">
-              <el-input v-model="scope.row.materialNumber" :disabled="true" />
-            </el-form-item>
-          </template>
-        </el-table-column>
-        <el-table-column label="规格型号" prop="materialSpecification" width="150">
-          <template slot-scope="scope">
-            <el-form-item label-width="0"  style="margin-bottom: 12px;">
-              <el-input v-model="scope.row.specification"  />
-            </el-form-item>
-          </template>
-        </el-table-column>
-        <el-table-column label="单位" prop="materialUnitName" width="70">
-          <template slot-scope="scope">
-            <el-form-item label-width="0"  style="margin-bottom: 12px;">
-              <el-input v-model="scope.row.materialUnitName" :disabled="true" />
-            </el-form-item>
-          </template>
-        </el-table-column>
-        <el-table-column label="数量"  width="120">
-          <template slot-scope="scope">
-            <el-form-item label-width="0"  style="margin-bottom: 12px;" :rules="rules.quantity"
-                          :prop="'saleOutEntryList.'+scope.$index+'.quantity'">
-
-              <el-input v-model="scope.row.quantity"  @input="countPrice($event,scope.row,scope.row)" />
-            </el-form-item>
-          </template>
-        </el-table-column>
-        <el-table-column label="单价"  width="120">
-          <template slot-scope="scope">
-            <el-form-item label-width="0"  style="margin-bottom: 12px;"
-                          :prop="'saleOutEntryList.'+scope.$index+'.price'">
-              <el-input v-model="scope.row.price"   @input="countPrice($event,scope.row,scope.row)"/>
-            </el-form-item>
-          </template>
-        </el-table-column>
-        <el-table-column label="金额"  width="120">
-          <template slot-scope="scope">
-            <el-form-item label-width="0"  style="margin-bottom: 12px;"
-                          :prop="'saleOutEntryList.'+scope.$index+'.amount'">
-              <el-input v-model="scope.row.amount"  :disabled="true" />
-            </el-form-item>
-          </template>
-        </el-table-column>
-<!--        <el-table-column label="副单位"  width="120" align="center">
-          <template slot-scope="scope">
-            <el-form-item  label-width="0" :prop="'saleOutEntryList.'+scope.$index+'.deputyUnit'"
-                           style="margin-bottom: 10px;" >
-              <el-select v-model="scope.row.deputyUnit" clearable filterable  placeholder="请选择" style="width: 100%">
-                <el-option
-                  v-for="item in unitList"
-                  :key="item.id"
-                  :label="item.name"
-                  :value="item.name">
-                </el-option>
-              </el-select>
-            </el-form-item>
-          </template>
-        </el-table-column>
-        <el-table-column label="副单位数量" width="120" >
-          <template slot-scope="scope">
-            <el-form-item label-width="0"  style="margin-bottom: 12px;"
-                          :prop="'saleOutEntryList.'+scope.$index+'.deputyUnitQuantity'">
-              <el-input v-model="scope.row.deputyUnitQuantity"   />
-            </el-form-item>
-          </template>
-        </el-table-column>-->
-<!--        <el-table-column label="批次编号" prop="batchNumber" >-->
-<!--          <template slot-scope="scope">-->
-<!--            <el-form-item label-width="0"  style="margin-bottom: 12px;">-->
-<!--              <el-input v-model="scope.row.batchNumber"  />-->
-<!--            </el-form-item>-->
-<!--          </template>-->
-<!--        </el-table-column>-->
-        <!--   子表自定义扩展字段     -->
-        <div v-for="(item,index) in entryFieldExtendList">
-          <!--  天润项目中使用，粘度字段位置不能在最后        -->
-            <el-table-column :label="item.fieldName"   width="150">
-              <template slot-scope="scope">
-                <el-form-item label-width="0"  style="margin-bottom: 12px;"
-                              :prop="'saleOutEntryList.'+scope.$index+'.extendFieldJson[item.field]'">
-                  <el-input v-model="scope.row.extendFieldJson[item.field]"  />
-                </el-form-item>
-              </template>
-            </el-table-column>
-        </div>
+        <!--  动态属性        -->
+        <template v-for="(item,index) in entryFieldExtendList" >
+          <el-table-column :label="item.fieldName" align="center"  :width="item.width+48" show-overflow-tooltip='true' >
+            <template slot-scope="scope">
+              <el-form-item label-width="0"  style="margin-bottom: 12px;"
+                            :prop="'saleOutEntryList.'+scope.$index+'.'+formPropFormat(item)"
+                            :rules="rules[item.field]"
+              >
+              <span v-if="item.type==='date'">
+                  <el-date-picker clearable v-model="scope.row[item.field]" type="date" value-format="yyyy-MM-dd" style="width: 140px"  />
+              </span>
+              <span v-else-if="item.type.includes('dict:')">
+                  <dict-tag :options="dict.type[dictFormat(item)]" :value="scope.row[item.field]"/>
+              </span>
+              <span v-else-if="item.field==='materialName'">
+                  <el-input v-model="scope.row.materialName" placeholder="产品为必填项" >
+                    <el-button slot="append" @click="handleSelectProduct(scope.row)" icon="el-icon-search" ></el-button>
+                  </el-input>
+              </span>
+              <span v-else-if="item.field==='price'">
+                  <el-input v-model="scope.row.price"   @input="countPrice($event,scope.row,scope.row)"/>
+              </span>
+              <span v-else-if="item.field==='amount'">
+                  <el-input v-model="scope.row.amount"  :disabled="true" />
+              </span>
+              <span v-else>
+                  <el-input v-if="item.isSystem=='Y'" v-model="scope.row[item.field]"  />
+                  <el-input v-else v-model="scope.row.extendFieldJson[item.field]"  />
+              </span>
+              </el-form-item>
+            </template>
+          </el-table-column>
+        </template>
       </el-table>
     </el-form>
     <MaterialSelect ref="materialSelect" @onMaterialSelect="onMaterialSelect" > </MaterialSelect>
@@ -273,6 +202,7 @@ import { listSaleOut, getSaleOut, delSaleOut, addSaleOut, updateSaleOut } from "
 import { listCustomer, getCustomer, delCustomer, addCustomer, updateCustomer } from "@/api/mes/masterdata/customer";
 import { listFieldExtend } from "@/api/mes/system/fieldExtend";
 import { listSaleOrder, delSaleOrder } from "@/api/mes/sale/saleOrder";
+import {fieldFormat, dictFormat, formPropFormat} from '@/utils/jinzhong';
 export default {
   name: 'form',
   components: { MaterialSelect },
@@ -366,7 +296,14 @@ export default {
     getFieldExtendList(){
       //获取销售订单子表扩展字段结构
       listFieldExtend({pageSize: 99999,sourceBill:'saleOutEntry'}).then(response => {
-        this.entryFieldExtendList = response.rows;
+        let list =response.rows;
+        this.entryFieldExtendList  = list.filter(function(fieldExtend) {
+          //过滤掉主表的字段
+          let field = fieldExtend.field;
+          let arr = field.split(".");
+          return arr.length==1;
+        })
+        console.log("this.entryFieldExtendList====>",this.entryFieldExtendList)
         this.loading = false;
       });
     },
@@ -661,8 +598,27 @@ export default {
       }
       this.form.totalAmount=ic.toFixed(3);
       this.$forceUpdate();
+    },
+    fieldFormat(row,item){
+      return fieldFormat(row,item);
+    },
+    formPropFormat(item){
+      return formPropFormat(item);
     }
   }
 }
 </script>
-
+<style lang="scss">
+.tableBox {
+  th {
+    padding: 0 !important;
+    height: 5px;
+    line-height: 5px;
+  }
+  td {
+    padding: 0 !important;
+    height: 5px;
+    line-height: 5px;
+  }
+}
+</style>

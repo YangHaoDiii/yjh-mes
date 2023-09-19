@@ -143,16 +143,17 @@
           size="mini"
           @click="openSalOutForm()"
           :disabled="multiple"
-        >发货出库</el-button>
+        >销售出库</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button
           plain
-          type="primary"
+          style="color: #12737E;  background-color: #24E4BE"
+          icon="el-icon-finished"
           size="mini"
-          @click="openSalOutForm()"
-          :disabled="multiple"
-        >修改状态</el-button>
+          :disabled="single"
+          @click="updateStatus('C')"
+        >发货完成</el-button>
       </el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
@@ -160,7 +161,6 @@
     <el-table v-loading="loading" :data="saleOrderList" @selection-change="handleSelectionChange"   @row-click="onRowClick" highlight-current-row class="tableBox" height="550" >
       <el-table-column type="selection" width="40" align="center" />
       <div v-for="(item,index) in entryFieldExtendList" >
-
           <el-table-column :label="item.fieldName" align="center"  :width="item.width" show-overflow-tooltip='true' >
             <template slot-scope="scope">
               <!--  动态属性        -->
@@ -231,7 +231,7 @@
 </template>
 
 <script>
-import { listSaleOrder, delSaleOrder } from "@/api/mes/sale/saleOrder";
+import {listSaleOrder, delSaleOrder, batchUpdateEntryStatus} from "@/api/mes/sale/saleOrder";
 import {queryProcessBySaleOrderEntryId} from "@/api/mes/statement/productionReport"
 import { deptTreeSelect } from '@/api/system/user'
 import Treeselect from "@riophae/vue-treeselect";
@@ -510,6 +510,22 @@ export default {
     },
     dictFormat(item){
       return dictFormat(item);
+    },
+    updateStatus(status){
+
+      let _this = this;
+      this.$modal.confirm('此动作将会把订单强制修改为已发货状态，请确认!!!').then(function() {
+
+        const ids =_this.entryIds;
+        let params ={}
+        params.ids =ids.join(",");
+        params.status = status;
+        batchUpdateEntryStatus(params).then(res=>{
+          _this.$modal.msgSuccess("修改成功");
+          _this.getList();
+        })
+      })
+
     }
   }
 };

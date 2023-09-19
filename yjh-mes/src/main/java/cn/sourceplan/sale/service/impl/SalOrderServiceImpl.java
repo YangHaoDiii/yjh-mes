@@ -134,7 +134,6 @@ public class SalOrderServiceImpl implements ISalOrderService
         return AjaxResult.success(salOrders);
     }
 
-
     /**
      * 新增${subTable.functionName}信息
      *
@@ -150,6 +149,9 @@ public class SalOrderServiceImpl implements ISalOrderService
             for (SalOrderEntry salOrderEntry : salOrderEntryList)
             {
                 JSONObject extendFieldJson = salOrderEntry.getExtendFieldJson();
+                if(extendFieldJson==null){
+                    extendFieldJson=JSONObject.parseObject("{}");
+                }
                 salOrderEntry.setExtendField(extendFieldJson.toJSONString());
                 salOrderEntry.setMainId(id);
                 list.add(salOrderEntry);
@@ -159,5 +161,12 @@ public class SalOrderServiceImpl implements ISalOrderService
                 salOrderEntryMapper.insertBatchSomeColumn(list);
             }
         }
+    }
+
+    @Override
+    public int batchUpdateStatusByEntryIds(String ids, String status) {
+
+
+        return salOrderEntryMapper.batchUpdateStatusByEntryIds(ids,status);
     }
 }

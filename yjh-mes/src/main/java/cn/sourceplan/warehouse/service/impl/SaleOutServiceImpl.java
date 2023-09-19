@@ -302,6 +302,9 @@ public class SaleOutServiceImpl implements ISaleOutService
                     }
                 }
                 JSONObject extendFieldJson = saleOutEntry.getExtendFieldJson();
+                if(extendFieldJson==null){
+                    extendFieldJson=JSONObject.parseObject("{}");
+                }
                 saleOutEntry.setExtendField(extendFieldJson.toJSONString());
                 saleOutEntry.setMainId(id);
                 list.add(saleOutEntry);

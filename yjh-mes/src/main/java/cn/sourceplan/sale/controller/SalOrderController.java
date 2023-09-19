@@ -2,6 +2,8 @@ package cn.sourceplan.sale.controller;
 
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
+
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -121,4 +123,12 @@ public class SalOrderController extends BaseController
         }
         return salOrderService.listByIds(ids);
     }
+
+    @PutMapping("/batchUpdateEntryStatus")
+    public AjaxResult batchUpdateEntryStatus(Long[] ids,String status){
+
+        return AjaxResult.success(salOrderService.batchUpdateStatusByEntryIds(StringUtils.join(ids, ","),status));
+
+    }
+
 }

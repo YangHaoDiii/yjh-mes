@@ -118,7 +118,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                 and b.id in ( ${params.entryIds} )
             </if>
         </where>
-        order by a.sale_date desc,b.material_number asc
+        order by a.number desc,b.material_number asc
     </select>
 
     <!--根据主表id查子表-->

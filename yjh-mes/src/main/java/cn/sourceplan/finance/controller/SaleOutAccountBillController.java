@@ -1,9 +1,12 @@
 package cn.sourceplan.finance.controller;
 
+import java.io.IOException;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
+import cn.sourceplan.common.utils.FieldExtendUtil;
 import cn.sourceplan.finance.domain.SaleOutAccountEntry;
+import com.alibaba.fastjson2.JSONArray;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -57,8 +60,12 @@ public class SaleOutAccountBillController extends BaseController
     public void export(HttpServletResponse response, SaleOutAccountBill saleOutAccountBill)
     {
         List<SaleOutAccountEntry> list = saleOutAccountBillService.selectSaleOutAccountBillList(saleOutAccountBill);
-        ExcelUtil<SaleOutAccountEntry> util = new ExcelUtil<>(SaleOutAccountEntry.class);
-        util.exportExcel(response, list, "销售出库对账单数据");
+        JSONArray jsonArray = new JSONArray(list);
+        try {
+            FieldExtendUtil.exportExcelByJson("saleOutAccountEntry",jsonArray,response);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     /**

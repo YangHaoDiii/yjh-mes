@@ -51,3 +51,12 @@ export function delSaleOrder(id) {
     method: 'delete'
   })
 }
+
+// 修改订单明细状态
+export function batchUpdateEntryStatus(params) {
+  return request({
+    url: '/sale/saleOrder/batchUpdateEntryStatus',
+    method: 'put',
+    params: params
+  })
+}

@@ -125,169 +125,41 @@
           <el-button type="primary" icon="el-icon-plus" size="mini" @click="sortDown" :disabled="isDisabled">下移</el-button>
         </el-col>
       </el-row>
-      <el-table  :data="form.salOrderEntryList"  @selection-change="handleSalOrderEntrySelectionChange" ref="salOrderEntry"  >
+      <el-table  :data="form.salOrderEntryList"  @selection-change="handleSalOrderEntrySelectionChange" ref="salOrderEntry"  class="tableBox">
         <el-table-column type="selection" width="40" align="center" />
-<!--        <el-table-column label="序号" prop="sort" width="50"  >-->
-<!--          <template slot-scope="scope">-->
-<!--              <el-form-item label-width="0"  style="margin-bottom: 12px;">-->
-<!--                <el-input v-model="scope.row.sort"  :disabled="isDisabled" />-->
-<!--              </el-form-item>-->
-<!--          </template>-->
-<!--        </el-table-column>-->
-        <el-table-column label="产品名"  width="180" >
-          <template slot-scope="scope">
-            <el-form-item   :prop="'salOrderEntryList.'+scope.$index+'.materialName'" :rules="rules.materialName" label-width="0"  style="margin-bottom: 12px;">
-              <el-input v-model="scope.row.materialName" placeholder="产品为必填项" :disabled="isDisabled">
-                <el-button slot="append" @click="handleSelectProduct(scope.row)" icon="el-icon-search" ></el-button>
-              </el-input>
-            </el-form-item>
-          </template>
-        </el-table-column>
-<!--        <el-table-column label="产品编号" prop="materialNumber" width="100">-->
-<!--          <template slot-scope="scope">-->
-<!--            <el-form-item label-width="0"  style="margin-bottom: 12px;">-->
-<!--              <el-input v-model="scope.row.materialNumber" :disabled="true" />-->
-<!--            </el-form-item>-->
-<!--          </template>-->
-<!--        </el-table-column>-->
-        <el-table-column label="规格型号" prop="materialSpecification" width="150">
-          <template slot-scope="scope">
-            <el-form-item label-width="0"  style="margin-bottom: 12px;">
-              <el-input v-model="scope.row.materialSpecification"  :disabled="isDisabled"/>
-            </el-form-item>
-          </template>
-        </el-table-column>
-        <!--   天润项目自定义字段   -->
-        <el-table-column label="粘度" align="center" width="100" >
-          <template slot-scope="scope">
-            <el-form-item label-width="0"  style="margin-bottom: 12px;"
-                          :prop="'salOrderEntryList.'+scope.$index+'.extendFieldJson[viscosity]'">
-              <el-input v-model="scope.row.extendFieldJson.viscosity"  :disabled="isDisabled"  />
-            </el-form-item>
-          </template>
-        </el-table-column>
-        <!--          <el-table-column label="物料分类" prop="materialClass" width="150">-->
-        <!--            <template slot-scope="scope">-->
-        <!--              <el-input v-model="scope.row.materialClass" placeholder="请输入物料分类" />-->
-        <!--            </template>-->
-        <!--          </el-table-column>-->
-        <!--          <el-table-column label="物料类型" prop="materialType" width="150">-->
-        <!--            <template slot-scope="scope">-->
-        <!--              <el-select v-model="scope.row.materialType" placeholder="请选择物料类型">-->
-        <!--                <el-option label="请选择字典生成" value="" />-->
-        <!--              </el-select>-->
-        <!--            </template>-->
-        <!--          </el-table-column>-->
-        <el-table-column label="数量"  width="90">
-          <template slot-scope="scope">
-            <el-form-item label-width="0"  style="margin-bottom: 12px;" :rules="rules.quantity"
-                          :prop="'salOrderEntryList.'+scope.$index+'.quantity'">
-              <el-input v-model="scope.row.quantity"  style="width: 80px"  :disabled="isDisabled"/>
-            </el-form-item>
-          </template>
-        </el-table-column>
-        <el-table-column label="单位" prop="unitName" width="80">
-          <template slot-scope="scope">
-            <el-form-item label-width="0"  style="margin-bottom: 12px;">
-              <el-input v-model="scope.row.unitName" :disabled="isDisabled" style="width: 70px"/>
-            </el-form-item>
-          </template>
-        </el-table-column>
-        <el-table-column label="发货日期" prop="deliveryDate" width="150" >
-          <template slot-scope="scope">
-            <el-form-item label-width="0"  style="margin-bottom: 12px;">
-              <el-date-picker clearable v-model="scope.row.deliveryDate" type="date" value-format="yyyy-MM-dd" style="width: 140px"  :disabled="isDisabled"/>
-            </el-form-item>
-          </template>
-        </el-table-column>
-        <el-table-column label="需求日期" prop="needDate" width="150" >
-          <template slot-scope="scope">
-            <el-form-item label-width="0"  style="margin-bottom: 12px;">
-              <el-date-picker clearable v-model="scope.row.needDate" type="date" value-format="yyyy-MM-dd" style="width: 140px" :disabled="isDisabled"/>
-            </el-form-item>
-          </template>
-        </el-table-column>
-<!--   金额类字段不在生产环节显示     <el-table-column label="单价" prop="price" width="90">
-          <template slot-scope="scope">
-            <el-form-item label-width="0"  style="margin-bottom: 12px;">
-              <el-input v-model="scope.row.price" style="width: 80px" />
-            </el-form-item>
-          </template>
-        </el-table-column>
-                  <el-table-column label="含税单价" prop="taxPrice" width="150" v-show="false">
-                    <template slot-scope="scope">
-                      <el-input v-model="scope.row.taxPrice" placeholder="请输入含税单价" />
-                    </template>
-                  </el-table-column>
-        <el-table-column label="是否赠品" prop="isGift" width="80">
-          <template slot-scope="scope">
-            <el-form-item label-width="0"  style="margin-bottom: 12px;">
-              <el-switch
-                v-model="scope.row.isGift"
-                active-color="#13ce66"
-                inactive-color="#ff4949"
-                active-value="0"
-                inactive-value="1">
-              </el-switch>
-            </el-form-item>
-          </template>
-        </el-table-column>
-                  <el-table-column label="税率" prop="taxRate" width="150" v-show="false">
-                    <template slot-scope="scope">
-                      <el-input v-model="scope.row.taxRate" placeholder="请输入税率" />
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="税额" prop="totalTax" width="150" v-show="false">
-                    <template slot-scope="scope">
-                      <el-input v-model="scope.row.totalTax" placeholder="请输入税额" />
-                    </template>
-                  </el-table-column>
-        <el-table-column label="金额" prop="totalPrice" width="90">
-          <template slot-scope="scope">
-            <el-form-item label-width="0"  style="margin-bottom: 12px;">
-              <el-input v-model="scope.row.totalPrice" style="width: 80px" />
-            </el-form-item>
-          </template>
-        </el-table-column>
-                  <el-table-column label="价税合计" prop="totalTaxPrice" width="150" v-show="false">
-                    <template slot-scope="scope">
-                      <el-input v-model="scope.row.totalTaxPrice" placeholder="请输入价税合计" />
-                    </template>
-                  </el-table-column>-->
-<!--        <el-table-column label="备注" prop="remark" >-->
-<!--          <template slot-scope="scope">-->
-<!--            <el-form-item label-width="0"  style="margin-bottom: 12px;">-->
-<!--              <el-input v-model="scope.row.remark" placeholder="" />-->
-<!--            </el-form-item>-->
-<!--          </template>-->
-<!--        </el-table-column>-->
-        <el-table-column label="备注" prop="materialSpecification" >
-          <template slot-scope="scope">
-            <el-form-item label-width="0"  style="margin-bottom: 12px;">
-              <el-input v-model="scope.row.remark"  :disabled="isDisabled"/>
-            </el-form-item>
-          </template>
-        </el-table-column>
-        <!--   子表自定义扩展字段     -->
-        <div v-for="(item,index) in entryFieldExtendList">
-          <!--  天润项目中使用，粘度字段位置不能在最后        -->
-          <div  v-if="item.fieldName!='粘度'">
-          <el-table-column :label="item.fieldName"   width="150">
+        <!--  动态属性        -->
+        <template v-for="(item,index) in entryFieldExtendList" >
+          <el-table-column :label="item.fieldName" align="center"  :width="item.width+48" show-overflow-tooltip='true' >
             <template slot-scope="scope">
-                <el-form-item label-width="0"  style="margin-bottom: 12px;"
-                              :prop="'salOrderEntryList.'+scope.$index+'.extendFieldJson[item.field]'">
-                 <el-input v-model="scope.row.extendFieldJson[item.field]"   :disabled="isDisabled"/>
-
-                </el-form-item>
+              <el-form-item label-width="0"  style="margin-bottom: 12px;"
+                            :prop="'salOrderEntryList.'+scope.$index+'.'+formPropFormat(item)"
+                            :rules="rules[item.field]"
+              >
+              <span v-if="item.type==='date'">
+                  <el-date-picker clearable v-model="scope.row[item.field]" type="date" value-format="yyyy-MM-dd" style="width: 140px"  :disabled="isDisabled"/>
+              </span>
+              <span v-else-if="item.type.includes('dict:')">
+                  <dict-tag :options="dict.type[dictFormat(item)]" :value="scope.row[item.field]"/>
+              </span>
+              <span v-else-if="item.field==='materialName'">
+                  <el-input v-model="scope.row.materialName" placeholder="产品为必填项" :disabled="isDisabled">
+                    <el-button slot="append" @click="handleSelectProduct(scope.row)" icon="el-icon-search" ></el-button>
+                  </el-input>
+              </span>
+              <span v-else>
+                <el-input v-if="item.isSystem=='Y'" v-model="scope.row[item.field]" :disabled="isDisabled" />
+                <el-input v-else v-model="scope.row.extendFieldJson[item.field]"  :disabled="isDisabled"/>
+              </span>
+              </el-form-item>
             </template>
           </el-table-column>
-          </div>
-        </div>
+        </template>
+
       </el-table>
     </el-form>
     <MaterialSelect ref="materialSelect" @onMaterialSelect="onMaterialSelect" > </MaterialSelect>
   <div slot="footer" class="dialog-footer">
-    <el-button type="primary" @click="submitForm">确 定</el-button>
+    <el-button type="primary" @click="submitForm" :disabled="isDisabled">确 定</el-button>
   </div>
   </div>
 </template>
@@ -301,10 +173,11 @@ import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 import MaterialSelect  from "@/components/mes/materialSelect.vue";
 import { listCustomer} from "@/api/mes/masterdata/customer";
 import { listFieldExtend } from "@/api/mes/system/fieldExtend";
+import {fieldFormat, dictFormat, formPropFormat} from '@/utils/jinzhong';
 export default {
   name: 'form',
   components: { Treeselect,MaterialSelect },
-  dicts: ['currency'],
+  dicts: ['currency','salorder_status'],
   data() {
     return {
       // 选中数组
@@ -367,20 +240,31 @@ export default {
   },
   created() {
     this.formType=false;
+    this.getFieldExtendList();
     this.getDeptTree();
     this.getUserList();
     this.getCustomerList();
-    this.getFieldExtendList();
     const saleOrderId = this.$route.params && this.$route.params.saleOrderId;
     if ( typeof(saleOrderId) !='undefined' ){
       this.getForm(saleOrderId);
     }
   },
+  mounted() {
+
+  },
   methods: {
     getFieldExtendList(){
       //获取销售订单子表扩展字段结构
       listFieldExtend({pageSize: 99999,sourceBill:'saleOrderEntry'}).then(response => {
-        this.entryFieldExtendList = response.rows;
+        let list =response.rows;
+
+        this.entryFieldExtendList  = list.filter(function(fieldExtend) {
+          //过滤掉主表的字段
+          let field = fieldExtend.field;
+          let arr = field.split(".");
+          return arr.length==1;
+        })
+
         this.loading = false;
       });
     },
@@ -619,9 +503,30 @@ export default {
     },
     fujianDow(){
       window.open("")
-
+    },
+    fieldFormat(row,item){
+      return fieldFormat(row,item);
+    },
+    dictFormat(item){
+      return dictFormat(item);
+    },
+    formPropFormat(item){
+      return formPropFormat(item);
     }
   }
 }
 </script>
-
+<style lang="scss">
+.tableBox {
+  th {
+    padding: 0 !important;
+    height: 5px;
+    line-height: 5px;
+  }
+  td {
+    padding: 0 !important;
+    height: 5px;
+    line-height: 5px;
+  }
+}
+</style>

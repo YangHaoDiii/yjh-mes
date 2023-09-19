@@ -128,6 +128,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                 and a.out_time between  #{params.outTimeStart} and #{params.outTimeEnd}
             </if>
         </where>
+        order by a.number desc
     </select>
 
     <select id="selectSaleOutById" parameterType="Long" resultMap="SaleOutSaleOutEntryResult">

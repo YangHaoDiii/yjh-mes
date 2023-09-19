@@ -146,13 +146,13 @@
 <!--      </el-table-column>-->
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="100">
         <template slot-scope="scope">
-<!--          <el-button-->
-<!--            size="mini"-->
-<!--            type="text"-->
-<!--            icon="el-icon-edit"-->
-<!--            @click="handleUpdate(scope.row)"-->
-<!--            v-hasPermi="['finance:saleOutAccountBill:edit']"-->
-<!--          >修改</el-button>-->
+          <el-button
+            size="mini"
+            type="text"
+            icon="el-icon-edit"
+            @click="handleUpdate(scope.row)"
+            v-hasPermi="['finance:saleOutAccountBill:edit']"
+          >修改</el-button>
           <el-button
             size="mini"
             type="text"
@@ -173,7 +173,7 @@
     />
 
     <!-- 添加或修改销售出库对账单对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="1400px" append-to-body :close-on-click-modal="false">
+    <el-dialog :title="title" :visible.sync="open" width="1450px" append-to-body :close-on-click-modal="false">
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-row>
           <el-col :span="6">
@@ -285,78 +285,52 @@
         <el-divider content-position="center">销售出库对账明细信息</el-divider>
         <el-table :data="saleOutAccountEntryList" :row-class-name="rowSaleOutAccountEntryIndex" @selection-change="handleSaleOutAccountEntrySelectionChange" ref="saleOutAccountEntry">
           <el-table-column type="selection" width="50" align="center" />
-          <el-table-column label="序号" prop="sort" width="70">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.sort" :disabled="true" />
-            </template>
-          </el-table-column>
-          <el-table-column label="物料编号" prop="materialNumber" width="120">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.materialNumber" :disabled="true" />
-            </template>
-          </el-table-column>
-          <el-table-column label="物料名称" prop="materialName" width="160">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.materialName" :disabled="true" />
-            </template>
-          </el-table-column>
-          <el-table-column label="规格型号" prop="specification" width="170">
-            <template slot-scope="scope">
-                <el-input v-model="scope.row.specification" :disabled="true" />
-            </template>
-          </el-table-column>
-          <el-table-column label="单位" prop="materialUnitName" width="70">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.materialUnitName" :disabled="true" />
-            </template>
-          </el-table-column>
-          <el-table-column label="数量" prop="quantity" width="80">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.quantity" :disabled="true" />
-            </template>
-          </el-table-column>
-<!--          <el-table-column label="副单位" prop="deputyUnit" width="150">-->
+          <!--  动态属性        -->
+          <template v-for="(item,index) in formEntryFieldExtendList" >
+            <el-table-column :label="item.fieldName" align="center"  :width="item.width+50" show-overflow-tooltip='true' >
+              <template slot-scope="scope">
+                <el-form-item label-width="0"  style="margin-bottom: 12px;"
+                              :prop="'saleOutAccountEntryList.'+scope.$index+'.'+formPropFormat(item)"
+                              :rules="rules[item.field]"
+                >
+              <span v-if="item.type==='date'">
+                  <el-date-picker clearable v-model="scope.row[item.field]" type="date" value-format="yyyy-MM-dd" style="width: 140px"  />
+              </span>
+                  <span v-else-if="item.type.includes('dict:')">
+                  <dict-tag :options="dict.type[dictFormat(item)]" :value="scope.row[item.field]"/>
+              </span>
+                  <span v-else-if="item.field==='materialName'">
+                  <el-input v-model="scope.row.materialName" placeholder="产品为必填项" >
+                    <el-button slot="append" @click="handleSelectProduct(scope.row)" icon="el-icon-search" ></el-button>
+                  </el-input>
+              </span>
+              <span v-else-if="item.field==='salePrice'">
+                  <el-input v-model="scope.row.salePrice"   @input="countPrice($event,scope.row)"/>
+              </span>
+                  <span v-else-if="item.field==='saleAmount'">
+                  <el-input v-model="scope.row.saleAmount"  :disabled="true" />
+              </span>
+              <span v-else>
+                <el-input v-if="item.isSystem!='Y'&&scope.row.extendFieldJson!=null"  v-model="scope.row.extendFieldJson[item.field]" />
+                <el-input v-else v-model="scope.row[item.field]"   />
+              </span>
+                </el-form-item>
+              </template>
+            </el-table-column>
+          </template>
+<!--          <el-table-column label="折扣金额" prop="discountAmount" width="100">-->
 <!--            <template slot-scope="scope">-->
-<!--              <el-input v-model="scope.row.deputyUnit" placeholder="请输入副单位" />-->
+<!--              <el-input v-model="scope.row.discountAmount" :disabled="true" />-->
 <!--            </template>-->
 <!--          </el-table-column>-->
-<!--          <el-table-column label="副单位数量" prop="deputyUnitQuantity" width="150">-->
+<!--          <el-table-column label="折扣率" prop="discountRate" >-->
 <!--            <template slot-scope="scope">-->
-<!--              <el-input v-model="scope.row.deputyUnitQuantity" placeholder="请输入副单位数量" />-->
+<!--              <el-input v-model="scope.row.discountRate" :disabled="true" />-->
 <!--            </template>-->
 <!--          </el-table-column>-->
-          <el-table-column label="标准单价" prop="standardPrice" width="100">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.standardPrice" :disabled="true" />
-            </template>
-          </el-table-column>
-          <el-table-column label="标准金额" prop="standardAmount" width="100">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.standardAmount" :disabled="true" />
-            </template>
-          </el-table-column>
-          <el-table-column label="销售单价" prop="salePrice" width="100">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.salePrice" :disabled="true" />
-            </template>
-          </el-table-column>
-          <el-table-column label="销售金额" prop="saleAmount" width="100">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.saleAmount" :disabled="true" />
-            </template>
-          </el-table-column>
-          <el-table-column label="折扣金额" prop="discountAmount" width="100">
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.discountAmount" :disabled="true" />
-            </template>
-          </el-table-column>
-          <el-table-column label="折扣率" prop="discountRate" >
-            <template slot-scope="scope">
-              <el-input v-model="scope.row.discountRate" :disabled="true" />
-            </template>
-          </el-table-column>
         </el-table>
       </el-form>
+      <MaterialSelect ref="materialSelect" @onMaterialSelect="onMaterialSelect" > </MaterialSelect>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
@@ -367,10 +341,12 @@
 
 <script>
 import { listSaleOutAccountBill, getSaleOutAccountBill, delSaleOutAccountBill, addSaleOutAccountBill, updateSaleOutAccountBill } from "@/api/mes/finance/saleOutAccountBill";
-import {dictFormat, fieldFormat} from "@/utils/jinzhong";
+import {dictFormat, fieldFormat, formPropFormat} from "@/utils/jinzhong";
 import { listFieldExtend } from "@/api/mes/system/fieldExtend";
+import MaterialSelect  from "@/components/mes/materialSelect.vue";
 export default {
   name: "SaleOutAccountBill",
+  components: { MaterialSelect },
   dicts: ['invoice_mark', 'procure_method', 'bill_status'],
   data() {
     return {
@@ -436,7 +412,8 @@ export default {
           { required: true, message: "折扣率不能为空", trigger: "blur" }
         ],
       },
-      entryFieldExtendList:{}
+      entryFieldExtendList:{},
+      formEntryFieldExtendList:{}
     };
   },
   created() {
@@ -461,7 +438,14 @@ export default {
     getFieldExtendList(){
       //获取销售订单子表扩展字段结构
       listFieldExtend({pageSize: 99999,sourceBill:'saleOutAccountEntry'}).then(response => {
-        this.entryFieldExtendList = response.rows;
+        let list =response.rows;
+        this.entryFieldExtendList = list;
+        this.formEntryFieldExtendList  = list.filter(function(fieldExtend) {
+          //过滤掉主表的字段
+          let field = fieldExtend.field;
+          let arr = field.split(".");
+          return arr.length==1;
+        })
         this.loading = false;
       });
     },
@@ -528,7 +512,7 @@ export default {
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset();
-      const id = row.id || this.ids
+      const id = row.mainId || this.ids
       getSaleOutAccountBill(id).then(response => {
         this.form = response.data;
         this.saleOutAccountEntryList = response.data.saleOutAccountEntryList;
@@ -620,7 +604,46 @@ export default {
     },
     dictFormat(item){
       return dictFormat(item);
-    }
+    },
+    formPropFormat(item){
+      return formPropFormat(item);
+    },
+    countPrice(value,row){
+      row.saleAmount = (row.quantity * row.salePrice).toFixed(3);
+      this.counttotoalPrice();
+    },
+    //计算主表合计金额
+    counttotoalPrice(){
+      var ic = 0.00;
+      let list = this.form.saleOutAccountEntryList;
+      for (let i = 0; i < list.length; i++) {
+        if(list[i].saleAmount==='NaN'||typeof (list[i].saleAmount)==='undefined'){
+          list[i].saleAmount=0;
+        }
+        ic=parseFloat(ic)+parseFloat(list[i].saleAmount);
+      }
+      this.form.saleAmount=ic.toFixed(3);
+      this.$forceUpdate();
+    },
+    //物料选择弹出框
+    handleSelectProduct(row){
+      this.currentRow = row;
+      this.$refs.materialSelect.showFlag = true;
+    },
+    //接收物料弹框返回参数
+    onMaterialSelect(obj){
+      if(obj != undefined && obj != null){
+        console.log("obj==========>",obj)
+        let row = this.currentRow;
+        row.materialId = obj.id;
+        row.materialName = obj.name;
+        row.materialNumber = obj.number;
+        row.specification= obj.specification;
+        row.materialUnitId=obj.unitId;
+        row.materialUnitName = obj.unitName;
+      }
+      this.$refs["form"].validate();
+    },
   }
 };
 </script>

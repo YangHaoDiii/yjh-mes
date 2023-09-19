@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import cn.sourceplan.finance.mapper.SaleOutAccountEntryMapper;
+import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -132,6 +133,11 @@ public class SaleOutAccountBillServiceImpl implements ISaleOutAccountBillService
             List<SaleOutAccountEntry> list = new ArrayList<SaleOutAccountEntry>();
             for (SaleOutAccountEntry saleOutAccountEntry : saleOutAccountEntryList)
             {
+                JSONObject extendFieldJson = saleOutAccountEntry.getExtendFieldJson();
+                if(extendFieldJson==null){
+                    extendFieldJson=JSONObject.parseObject("{}");
+                }
+                saleOutAccountEntry.setExtendField(extendFieldJson.toJSONString());
                 saleOutAccountEntry.setMainId(id);
                 list.add(saleOutAccountEntry);
             }

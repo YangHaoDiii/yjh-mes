@@ -90,6 +90,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="saleOutNumber != null  and saleOutNumber != ''"> and sale_out_number like concat('%', #{saleOutNumber}, '%')</if>
             <if test="shipLocation != null  and shipLocation != ''"> and ship_location like concat('%', #{shipLocation}, '%')</if>
         </where>
+        order by a.sale_out_number desc
     </select>
 
     <select id="selectSaleOutAccountBillById" parameterType="Long" resultMap="SaleOutAccountBillSaleOutAccountEntryResult">

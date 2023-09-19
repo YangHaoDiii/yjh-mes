@@ -4,6 +4,8 @@ import java.util.List;
 
 import cn.sourceplan.common.core.domain.AjaxResult;
 import cn.sourceplan.sale.domain.SalOrder;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Update;
 
 /**
  * 销售订单Service接口
@@ -60,4 +62,12 @@ public interface ISalOrderService
      * @return 结果
      */
     AjaxResult listByIds(String ids);
+
+    /**
+     * 批量修改订单状态
+     *
+     * @param ids 采购订单ID
+     * @return 结果
+     */
+    int batchUpdateStatusByEntryIds(String ids ,  String status);
 }
