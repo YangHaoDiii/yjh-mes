@@ -136,14 +136,14 @@
                             :rules="rules[item.field]"
               >
               <span v-if="item.type==='date'">
-                  <el-date-picker clearable v-model="scope.row[item.field]" type="date" value-format="yyyy-MM-dd" style="width: 140px"  :disabled="isDisabled"/>
+                  <el-date-picker clearable v-model="scope.row[item.field]" type="date" value-format="yyyy-MM-dd" style="width: 140px"  />
               </span>
               <span v-else-if="item.type.includes('dict:')">
                   <dict-tag :options="dict.type[dictFormat(item)]" :value="scope.row[item.field]"/>
               </span>
               <span v-else-if="item.field==='materialName'">
                   <el-input v-model="scope.row.materialName" placeholder="产品为必填项" :disabled="isDisabled">
-                    <el-button slot="append" @click="handleSelectProduct(scope.row)" icon="el-icon-search" ></el-button>
+                    <el-button slot="append" @click="handleSelectProduct(scope.row)" icon="el-icon-search" :disabled="isDisabled"></el-button>
                   </el-input>
               </span>
               <span v-else>
@@ -159,7 +159,7 @@
     </el-form>
     <MaterialSelect ref="materialSelect" @onMaterialSelect="onMaterialSelect" > </MaterialSelect>
   <div slot="footer" class="dialog-footer">
-    <el-button type="primary" @click="submitForm" :disabled="isDisabled">确 定</el-button>
+    <el-button type="primary" @click="submitForm" >确 定</el-button>
   </div>
   </div>
 </template>

@@ -5,6 +5,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 <mapper namespace="cn.sourceplan.production.mapper.WorkOrderMapper">
 
     <resultMap type="WorkOrder" id="WorkOrderResult">
+        <id property="rowNum" column="rowNum"/>
         <result property="id"    column="id"    />
         <result property="number"    column="number"    />
         <result property="name"    column="name"    />
@@ -78,6 +79,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <sql id="selectWorkOrderVo">
         select
+            @rowNum:=@rowNum+1 as rowNum,
             a.id, a.number, a.name, a.source_type, a.source_system,
             a.source_info, a.batch_number, a.material_id, a.material_number, a.material_name,
             a.material_unit_id, a.material_unit_name, a.quantity, a.begin_pro_date, a.plan_finish_date,
@@ -125,10 +127,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="status != null  and status != ''"> and `status` = #{status}</if>
             <if test="isPostpone != null  and isPostpone != ''"> and is_postpone = #{isPostpone}</if>
         </where>
-            limit #{params.pageNum},#{params.pageSize} ) a
+            ) a
         left join pro_workorder_entry b on b.workorder_id = a.id
         where 1=1 ${params.entryWhereSql}
         order by pro_status ASC,priority asc,plan_finish_date asc,material_id asc
+        <if test="params.pageNum != null  and params.pageSize != null">
+            limit #{params.pageNum},#{params.pageSize}
+        </if>
     </select>
 
     <select id="selectWorkOrderById" parameterType="Long" resultMap="WorkOrderWorkOrderEntryResult">

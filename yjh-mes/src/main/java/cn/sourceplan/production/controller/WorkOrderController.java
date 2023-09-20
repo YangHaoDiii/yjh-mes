@@ -1,9 +1,12 @@
 package cn.sourceplan.production.controller;
 
+import java.io.IOException;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
+import cn.sourceplan.common.utils.FieldExtendUtil;
 import cn.sourceplan.common.utils.SqlCheckUtil;
+import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,18 +46,7 @@ public class WorkOrderController extends BaseController
     @GetMapping("/list")
     public TableDataInfo list(WorkOrder workOrder)
     {
-        String proStatus = "";
-        if(org.apache.commons.lang3.StringUtils.isNotBlank(workOrder.getProStatus())){
-            String[] split = workOrder.getProStatus().split(",");
-            for (int i = 0; i < split.length; i++) {
-                proStatus+="'"+split[i]+"'";
-                if(i!=split.length-1){
-                    proStatus+=",";
-                }
-            }
-        }
-        workOrder.setProStatus(proStatus);
-        TableDataInfo tableDataInfo = workOrderService.selectWorkOrderList(workOrder);
+        TableDataInfo tableDataInfo = workOrderService.selectWorkOrderList(workOrder,false);
         return tableDataInfo;
     }
 
@@ -74,10 +66,15 @@ public class WorkOrderController extends BaseController
     @PostMapping("/export")
     public void export(HttpServletResponse response, WorkOrder workOrder)
     {
-        TableDataInfo tableDataInfo = workOrderService.selectWorkOrderList(workOrder);
+
+        TableDataInfo tableDataInfo = workOrderService.selectWorkOrderList(workOrder,true);
         List<WorkOrder> rows = (List<WorkOrder>)tableDataInfo.getRows();
-        ExcelUtil<WorkOrder> util = new ExcelUtil<WorkOrder>(WorkOrder.class);
-        util.exportExcel(response, rows, "工单数据");
+        JSONArray jsonArray = new JSONArray(rows);
+        try {
+            FieldExtendUtil.exportExcelByJson("workOrder",jsonArray,response);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     /**

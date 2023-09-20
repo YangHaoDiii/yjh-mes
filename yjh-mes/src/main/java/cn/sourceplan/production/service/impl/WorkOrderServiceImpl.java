@@ -131,23 +131,53 @@ public class WorkOrderServiceImpl implements IWorkOrderService
      * @return 工单
      */
     @Override
-    public TableDataInfo selectWorkOrderList(WorkOrder workOrder)
+    public TableDataInfo selectWorkOrderList(WorkOrder workOrder,Boolean isAll)
     {
-        QueryWrapper<WorkOrder> qw = new QueryWrapper<>(workOrder);
-        List<WorkOrder> totalList = workOrderMapper.selectList(qw);
-        if(totalList==null||totalList.size()==0){
-            return getDataTable(new ArrayList<WorkOrder>());
+        String proStatus = "";
+        if(org.apache.commons.lang3.StringUtils.isNotBlank(workOrder.getProStatus())){
+            String[] split = workOrder.getProStatus().split(",");
+            for (int i = 0; i < split.length; i++) {
+                proStatus+="'"+split[i]+"'";
+                if(i!=split.length-1){
+                    proStatus+=",";
+                }
+            }
         }
-        //分页查询
-        Integer pageNum = Integer.valueOf(ServletUtils.getParameter("pageNum"))  ;
-        Integer pageSize = Integer.valueOf(ServletUtils.getParameter("pageSize"));
+        workOrder.setProStatus(proStatus);
+
         Map<String, Object> map = workOrder.getParams();
-        map.put("pageNum",(pageNum-1)*pageSize);
-        map.put("pageSize",pageSize);
+        //拼接子表查询语句
+        String entryWhereSql = "";
+        //查询工序
+        String processIds = (String)map.get("processIds");
+        if(StringUtils.isNotBlank(processIds)){
+            entryWhereSql+="and b.process_id in ("+processIds+")";
+        }
+        //查询设备
+        String equipmentIds = (String)map.get("equipmentIds");
+        if(StringUtils.isNotBlank(equipmentIds)){
+            entryWhereSql+="and b.machine_id in ("+equipmentIds+")";
+        }
+        map.put("entryWhereSql",entryWhereSql);
         workOrder.setParams(map);
-        List<WorkOrder> workOrderList = workOrderMapper.selectWorkOrderList(workOrder);
+        //先查所有
+        List<WorkOrder> workOrderListALl = workOrderMapper.selectWorkOrderList(workOrder);
+        List<WorkOrder> workOrderList = new ArrayList<>();
+        if(!isAll){
+            //分页查询
+            Integer pageNum = Integer.valueOf(ServletUtils.getParameter("pageNum"))  ;
+            Integer pageSize = Integer.valueOf(ServletUtils.getParameter("pageSize")) ;
+            map.put("pageNum",(pageNum-1)*pageSize);
+            map.put("pageSize",pageSize);
+            workOrder.setParams(map);
+            workOrderList = workOrderMapper.selectWorkOrderList(workOrder);
+        }else{
+            //查所有
+            workOrderList=workOrderListALl;
+        }
+        workOrderList =setSaleOrder(workOrderList);
         TableDataInfo dataTable =getDataTable(workOrderList);
-        dataTable.setTotal(totalList.size());
+        dataTable.setTotal(workOrderListALl.size());
         return dataTable;
     }
 
@@ -206,34 +236,7 @@ public class WorkOrderServiceImpl implements IWorkOrderService
         List<WorkOrder> workOrderList = workOrderMapper.selectWorkOrderListForMobile(map);
 
         //查询对应销售订单
-        for (int i = 0; i < workOrderList.size(); i++) {
-            WorkOrder workOrder1 = workOrderList.get(i);
-            JSONObject j =  JSONObject.parseObject(workOrder1.getSourceInfo());
-            try {
-                JSONArray saleOrderEntryId = j.getJSONArray("saleOrderEntryId");
-                if(saleOrderEntryId==null||saleOrderEntryId.size()==0){
-                    continue;
-                }
-                SalOrderEntry salOrderEntry = salOrderEntryMapper.selectById(saleOrderEntryId.getLong(0));
-                if(salOrderEntry!=null){
-                    SalOrder salOrder = salOrderService.selectSalOrderById(salOrderEntry.getMainId());
-                    workOrder1.setSalOrder(salOrder);
-                }
-
-            }catch (JSONException e){
-                Long saleOrderEntryId = j.getLong("saleOrderEntryId");
-                if(saleOrderEntryId==null){
-                    continue;
-                }
-                SalOrderEntry salOrderEntry = salOrderEntryMapper.selectById(saleOrderEntryId);
-                if(salOrderEntry!=null){
-                    SalOrder salOrder = salOrderService.selectSalOrderById(salOrderEntry.getMainId());
-                    workOrder1.setSalOrder(salOrder);
-                }
-
-            }
-
-        }
+        workOrderList =setSaleOrder(workOrderList);
 
         TableDataInfo dataTable =getDataTable(workOrderList);
         return dataTable;
@@ -673,7 +676,6 @@ public class WorkOrderServiceImpl implements IWorkOrderService
 
     }
 
-
     /**
      * 响应请求分页数据
      */
@@ -686,5 +688,38 @@ public class WorkOrderServiceImpl implements IWorkOrderService
         rspData.setRows(list);
         rspData.setTotal(new PageInfo(list).getTotal());
         return rspData;
+    }
+
+
+    private List<WorkOrder> setSaleOrder(List<WorkOrder> workOrderList){
+
+        //查询对应销售订单
+        for (int i = 0; i < workOrderList.size(); i++) {
+            WorkOrder workOrder1 = workOrderList.get(i);
+            JSONObject j =  JSONObject.parseObject(workOrder1.getSourceInfo());
+            try {
+                JSONArray saleOrderEntryId = j.getJSONArray("saleOrderEntryId");
+                if(saleOrderEntryId==null||saleOrderEntryId.size()==0){
+                    continue;
+                }
+                SalOrderEntry salOrderEntry = salOrderEntryMapper.selectById(saleOrderEntryId.getLong(0));
+                if(salOrderEntry!=null){
+                    SalOrder salOrder = salOrderService.selectSalOrderById(salOrderEntry.getMainId());
+                    workOrder1.setSalOrder(salOrder);
+                }
+
+            }catch (JSONException e){
+                Long saleOrderEntryId = j.getLong("saleOrderEntryId");
+                if(saleOrderEntryId==null){
+                    continue;
+                }
+                SalOrderEntry salOrderEntry = salOrderEntryMapper.selectById(saleOrderEntryId);
+                if(salOrderEntry!=null){
+                    SalOrder salOrder = salOrderService.selectSalOrderById(salOrderEntry.getMainId());
+                    workOrder1.setSalOrder(salOrder);
+                }
+            }
+        }
+        return workOrderList;
     }
 }

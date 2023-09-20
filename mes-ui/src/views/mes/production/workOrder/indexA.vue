@@ -29,6 +29,26 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item label="工序" prop="processArr">
+        <el-select v-model="queryParams.processArr" placeholder="请选择工序" clearable multiple>
+          <el-option
+            v-for="item in processList"
+            :key="item.id"
+            :label="item.name"
+            :value="item.id"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="设备" prop="equipmentArr">
+        <el-select v-model="queryParams.equipmentArr" placeholder="请选择设备" clearable multiple>
+          <el-option
+            v-for="item in equipmentList"
+            :key="item.id"
+            :label="item.name"
+            :value="item.id"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -104,6 +124,15 @@
 <!--      </el-col>-->
       <el-col :span="1.5">
         <el-button
+          type="warning"
+          plain
+          icon="el-icon-download"
+          size="mini"
+          @click="handleExport"
+        >导出</el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
           type="danger"
           plain
           icon="el-icon-delete"
@@ -126,7 +155,7 @@
     </el-row>
     <el-table v-loading="loading" :data="workOrderList" @selection-change="handleSelectionChange"
               highlight-current-row
-              @row-click="onRowClick" height="350"
+              @row-click="onRowClick" height="500"
     class="tableBox">
 
       <el-table-column type="selection" width="55" align="center" />
@@ -185,18 +214,12 @@
         </template>
       </el-table-column>
     </el-table>
-
     <el-tabs v-model="activeName">
       <el-tab-pane label="领料排产" name="first">
         <el-table  :data="pickEntryList"   ref="pickEntryList"
                    style=""
                    :default-sort = "{prop: 'sort'}" >
-          <el-table-column label="工序" width="150" prop="processName"
-                           :filters="[{text: '吹膜',value:'吹膜'},
-                                {text: '印刷',value:'印刷'},
-                                {text: '涂胶',value:'涂胶'},
-                                {text: '分切',value:'分切'}]"
-                           :filter-method="filterHandler"/>
+          <el-table-column label="工序" width="150" prop="processName"/>
           <el-table-column label="领料仓库" width="150" align="center" prop="outWarehouseName" />
           <el-table-column label="领取物料" width="150"  prop="pickMaterialName" />
           <el-table-column label="规格型号" width="150" align="center" prop="pickSpecification" />
@@ -209,12 +232,7 @@
                   style=""
                   :default-sort = "{prop: 'sort'}" >
           >
-          <el-table-column label="工序" width="120" prop="processName"
-                           :filters="[{text: '吹膜',value:'吹膜'},
-                                {text: '印刷',value:'印刷'},
-                                {text: '涂胶',value:'涂胶'},
-                                {text: '分切',value:'分切'}]"
-                           :filter-method="filterHandler"/>
+          <el-table-column label="工序" width="120" prop="processName"/>
           <el-table-column label="报工仓库"  width="120" align="center" prop="inWarehouseName" />
           <el-table-column label="报工物料" width="150" prop="reportMaterialName" />
           <el-table-column label="规格型号" width="150" align="center" prop="reportSpecification"/>
@@ -260,6 +278,7 @@ import {
 import { listFieldExtend } from "@/api/mes/system/fieldExtend";
 import { listRoute,getRoute } from "@/api/mes/production/route";
 import {listProcess} from "@/api/mes/production/process";
+import {listEquipment} from "@/api/mes/equipment/equipment";
 import {dictFormat, fieldFormat} from "@/utils/jinzhong";
 export default {
   name: "WorkOrder",
@@ -289,7 +308,7 @@ export default {
       // 查询参数
       queryParams: {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 30,
         number: null,
         batchNumber: null,
         materialId: null,
@@ -299,7 +318,13 @@ export default {
         realFinishDate: null,
         proStatusArr: ['A','B'],
         proStatus:null,
-        status: null
+        status: null,
+        processArr:[],
+        equipmentArr:[],
+        params:{
+          processIds:null,
+          equipmentIds:null
+        }
       },
       // 表单参数
       form: {
@@ -347,11 +372,14 @@ export default {
       entryFieldExtendList:{},
       dialogVisible: false,
       fileList:[],
+      processList:[],
+      equipmentList:[]
     };
   },
   created() {
     this.getList();
-
+    this.getProcessList();
+    this.getEquipmentList();
   },
   methods: {
     /** 查询工单列表 */
@@ -359,6 +387,8 @@ export default {
       this.loading = true;
       const  proStatusArr = this.queryParams.proStatusArr;
       this.queryParams.proStatus = proStatusArr.join(",");
+      this.queryParams.params.processIds = this.queryParams.processArr.join(",");
+      this.queryParams.params.equipmentIds = this.queryParams.equipmentArr.join(",");
       //获取生产工单主表扩展字段结构
       listFieldExtend({pageSize: 99999,sourceBill:'workOrder'}).then(response => {
         this.fieldExtendList = response.rows;
@@ -577,6 +607,17 @@ export default {
     },
     dictFormat(item){
       return dictFormat(item);
+    },
+    getProcessList(){
+      listProcess({pageSize:99999}).then(res =>{
+        this.processList = res.rows;
+      })
+    },
+    getEquipmentList(){
+      listEquipment({pageSize:99999}).then(res =>{
+        this.equipmentList = res.rows;
+      })
+
     }
   }
 };

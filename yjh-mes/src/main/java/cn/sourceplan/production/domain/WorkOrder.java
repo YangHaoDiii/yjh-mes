@@ -28,6 +28,9 @@ public class WorkOrder extends BaseEntity
     @TableId(type= IdType.AUTO)
     private Long id;
 
+    /** 伪列 */
+    private Long rowNum;
+
     /** 编号 */
     @Excel(name = "编号")
     @TableField(condition = SqlCondition.LIKE)

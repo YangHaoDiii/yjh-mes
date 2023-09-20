@@ -29,7 +29,7 @@ public interface IWorkOrderService
      * @param workOrder 工单
      * @return 工单集合
      */
-    TableDataInfo selectWorkOrderList(WorkOrder workOrder);
+    TableDataInfo selectWorkOrderList(WorkOrder workOrder,Boolean isAll);
 
     /**
      * 新增工单

@@ -36,7 +36,7 @@ export default {
     pageSizes: {
       type: Array,
       default() {
-        return [30, 50, 80, 100]
+        return [30, 50, 100,200,500]
       }
     },
     // 移动端页码按钮的数量端默认值5
