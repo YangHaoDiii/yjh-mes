@@ -29,6 +29,7 @@ public class WorkOrder extends BaseEntity
     private Long id;
 
     /** 伪列 */
+    @TableField(exist = false)
     private Long rowNum;
 
     /** 编号 */

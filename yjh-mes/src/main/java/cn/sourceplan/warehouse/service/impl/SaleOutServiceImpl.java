@@ -290,9 +290,13 @@ public class SaleOutServiceImpl implements ISaleOutService
                     salOrderEntryMapper.updateById(salOrderEntry);
 
                     //回写生产订单状态为已发货状态 F
-                    //"sourceInfo": "{\"saleOrderEntryId\":12}"
+                    //"sourceInfo": "{\"saleOrderEntryId\":[12,13]}"
                     QueryWrapper<WorkOrder> qw = new QueryWrapper<>();
-                    qw.like("source_info","{\"saleOrderEntryId\":"+saleOrderEntryId+"}");
+                    qw.like("source_info",","+saleOrderEntryId+",").or();
+                    qw.likeLeft("source_info",","+saleOrderEntryId+"]}").or();
+                    qw.likeRight("source_info","{\"saleOrderEntryId\":["+saleOrderEntryId+",").or();
+                    qw.eq("source_info","{\"saleOrderEntryId\":["+saleOrderEntryId+"]}");
+
                     List<WorkOrder> workOrderList = workOrderMapper.selectList(qw);
                     for (int i = 0; i < workOrderList.size(); i++) {
                         WorkOrder workOrder = workOrderList.get(i);
