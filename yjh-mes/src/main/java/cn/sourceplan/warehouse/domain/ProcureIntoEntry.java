@@ -45,6 +45,7 @@ public class ProcureIntoEntry extends BaseEntity
             @Excel(name = "仓库", targetAttr = "warehouseName", type = Excel.Type.EXPORT),
             @Excel(name = "供应商", targetAttr = "supplierName", type = Excel.Type.EXPORT),
     })
+    @TableField(exist = false)
     private ProcureInto procureInto;
 
     /** 物料编号 */
@@ -105,8 +106,6 @@ public class ProcureIntoEntry extends BaseEntity
     @JsonFormat(pattern = "yyyy-MM-dd")
 //    @Excel(name = "生产日期", width = 30, dateFormat = "yyyy-MM-dd")
     private Date manufactureDate;
-
-    @TableField(exist = false)
 
     /** 单价 */
     @Excel(name = "单价")

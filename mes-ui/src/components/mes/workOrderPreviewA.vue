@@ -266,7 +266,7 @@
       </el-row>
 
       <div slot="footer" class="dialog-footer">
-        <el-button type="primary" style="margin-top: 20px;" @click="closeButton">关闭</el-button>
+<!--        <el-button type="primary" style="margin-top: 20px;" @click="closeButton">关闭</el-button>-->
         <el-button type="primary" style="margin-top: 20px;" @click="handleAdd" :disabled="buttonDisabled">保存工单
         </el-button>
       </div>
@@ -408,9 +408,8 @@ export default {
       });
       //根据销售订单子表id查询所有销售订单信息
       listEntryByIds({ids: ids}).then(response => {
-
         let saleOrderEntryList = response.data;
-
+        let reportEntryList = [];
         for (let i = 0; i < saleOrderEntryList.length; i++) {
           let soe = saleOrderEntryList[i];
           let workOrder = {};
@@ -429,10 +428,26 @@ export default {
           workOrder.proStatus = 'A';
           workOrder.annex = soe.salOrder.annex;
           workOrder.extendFieldJson = soe.extendFieldJson;
+          //将订单信息默认携带到报工上
+          reportEntryList.push({
+            reportQuantity: soe.quantity,
+            processId: this.process.id,
+            processName: this.process.name,
+            type: 'report',
+            pIndex: 0,
+            sort: i + 1,
+            qcType: 'D',
+            extendFieldJson: soe.extendFieldJson,
+            reportMaterialId : soe.materialId,
+            reportMaterialName: soe.materialName,
+            reportSpecification : soe.materialSpecification
+          })
           this.form.workOrderList.push(workOrder);
         }
-        console.log("response===>", response)
-
+        //放到第一行数据中
+        this.form.workOrderList[0].reportEntryList=reportEntryList;
+        this.onRowClick();
+        console.log("this.form.workOrderList===>",this.form.workOrderList)
       })
     },
 
@@ -564,6 +579,7 @@ export default {
           entry.extendFieldJson[field]=defaultValue==null?'':defaultValue;
         }
         this.form.workOrderList[index].reportEntryList.push(entry);
+        console.log("this.form.workOrderList===>",this.form.workOrderList)
         this.$refs["reportForm"].validate();
       }
       this.$forceUpdate();
@@ -602,12 +618,9 @@ export default {
           this.$refs["reportForm"].validate(validB => {
             if (validB) {
               this.selectWorkOrder = row;
-              let index = row.index;
               //过滤选中行的子表数据
-              console.log("row==========>", row)
-              this.form.pickEntryList = this.form.workOrderList[index].pickEntryList
-              this.form.reportEntryList = this.form.workOrderList[index].reportEntryList
-              console.log("this.selectWorkOrder===>", this.selectWorkOrder)
+              this.form.pickEntryList = this.form.workOrderList[0].pickEntryList
+              this.form.reportEntryList = this.form.workOrderList[0].reportEntryList
             }
           })
         }

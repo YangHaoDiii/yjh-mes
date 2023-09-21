@@ -4,8 +4,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.sourceplan.production.mapper.WorkOrderMapper">
 
-    <resultMap type="WorkOrder" id="WorkOrderResult">
-        <id property="rowNum" column="rowNum"/>
+    <resultMap type="WorkOrder" id="WorkOrderResultTemp">
         <result property="id"    column="id"    />
         <result property="number"    column="number"    />
         <result property="name"    column="name"    />
@@ -41,7 +40,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </association>
     </resultMap>
 
-    <resultMap id="WorkOrderWorkOrderEntryResult" type="WorkOrder" extends="WorkOrderResult">
+    <resultMap type="WorkOrder" id="WorkOrderResult" extends="WorkOrderResultTemp">
+
+    </resultMap>
+
+    <resultMap type="WorkOrder" id="WorkOrderAllResult" extends="WorkOrderResultTemp">
+        <id property="rowNum" column="rowNum"/>
+    </resultMap>
+
+    <resultMap id="WorkOrderWorkOrderEntryResult" type="WorkOrder" extends="WorkOrderResultTemp">
         <collection property="workOrderEntryList" notNullColumn="sub_id" javaType="java.util.List" resultMap="WorkOrderEntryResult" />
     </resultMap>
 
@@ -135,6 +142,31 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             limit #{params.pageNum},#{params.pageSize}
         </if>
     </select>
+
+
+    <select id="selectWorkOrderAllList" parameterType="WorkOrder" resultMap="WorkOrderAllResult">
+        <include refid="selectWorkOrderVo"/>
+        from
+        ( select * from pro_workorder
+        <where>
+            <if test="number != null  and number != ''"> and `number` like concat('%', #{number}, '%')</if>
+            <if test="batchNumber != null  and batchNumber != ''"> and batch_number like concat('%', #{batchNumber}, '%')</if>
+            <if test="materialId != null "> and material_id = #{materialId}</if>
+            <if test="materialName != null "> and material_name like concat('%', #{materialName}, '%')</if>
+            <if test="materialUnitId != null "> and material_unit_id = #{materialUnitId}</if>
+            <if test="beginProDate != null "> and begin_pro_date = #{beginProDate}</if>
+            <if test="planFinishDate != null "> and plan_finish_date = #{planFinishDate}</if>
+            <if test="realFinishDate != null "> and real_finish_date = #{realFinishDate}</if>
+            <if test="proStatus != null  and proStatus != ''"> and pro_status in (${proStatus}) </if>
+            <if test="status != null  and status != ''"> and `status` = #{status}</if>
+            <if test="isPostpone != null  and isPostpone != ''"> and is_postpone = #{isPostpone}</if>
+        </where>
+        ) a
+        left join pro_workorder_entry b on b.workorder_id = a.id
+        where 1=1 ${params.entryWhereSql}
+        order by pro_status ASC,priority asc,plan_finish_date asc,material_id asc
+    </select>
+
 
     <select id="selectWorkOrderById" parameterType="Long" resultMap="WorkOrderWorkOrderEntryResult">
         <include refid="selectWorkOrderVo"/>

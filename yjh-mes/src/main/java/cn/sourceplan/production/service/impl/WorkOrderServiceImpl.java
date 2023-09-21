@@ -161,8 +161,8 @@ public class WorkOrderServiceImpl implements IWorkOrderService
         map.put("entryWhereSql",entryWhereSql);
         workOrder.setParams(map);
         //先查所有
-        List<WorkOrder> workOrderListALl = workOrderMapper.selectWorkOrderList(workOrder);
-        List<WorkOrder> workOrderList = new ArrayList<>();
+        List<WorkOrder> workOrderListALl = workOrderMapper.selectWorkOrderAllList(workOrder);
+        List<WorkOrder> workOrderList;
         if(!isAll){
             //分页查询
             Integer pageNum = Integer.valueOf(ServletUtils.getParameter("pageNum"))  ;

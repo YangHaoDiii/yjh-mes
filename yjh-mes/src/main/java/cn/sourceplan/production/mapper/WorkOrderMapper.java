@@ -42,6 +42,15 @@ public interface WorkOrderMapper extends BaseMapper<WorkOrder>
      */
     List<WorkOrder> selectWorkOrderList(WorkOrder workOrder);
 
+
+    /**
+     * 查询全部工单
+     *
+     * @param workOrder 工单
+     * @return 工单集合
+     */
+    List<WorkOrder> selectWorkOrderAllList(WorkOrder workOrder);
+
     /**
      * 修改工单
      *
