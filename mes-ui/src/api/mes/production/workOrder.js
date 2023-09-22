@@ -88,3 +88,12 @@ export function listWorkOrderPreview(params) {
     params: params
   })
 }
+
+//查询前一道工序
+export function getFrontProcessReport(params) {
+  return request({
+    url: '/production/workOrder/getFrontProcessReport',
+    method: 'get',
+    params: params
+  })
+}

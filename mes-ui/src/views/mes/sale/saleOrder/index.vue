@@ -214,9 +214,9 @@
       <el-select v-model="queryParams.processId" placeholder="请选择">
         <el-option
           v-for="item in processList"
-          :key="item.id"
-          :label="item.name"
-          :value="item.id">
+          :key="item.processId"
+          :label="item.processName"
+          :value="item.processId">
         </el-option>
       </el-select>
       <div slot="footer" class="dialog-footer">
@@ -239,6 +239,7 @@ import "@riophae/vue-treeselect/dist/vue-treeselect.css";
 import MaterialSelect  from "@/components/mes/materialSelect.vue";
 import { listFieldExtend } from "@/api/mes/system/fieldExtend";
 import { listProcess } from "@/api/mes/production/process";
+import { getRoute } from "@/api/mes/production/route";
 import { fieldFormat,dictFormat } from '@/utils/jinzhong'
 export default {
   name: "SaleOrder",
@@ -476,13 +477,16 @@ export default {
       }
 
       //跳转排产页面
-      this.$router.push({name: "workOrderPreviewA", params: {"ids": this.entryIds.join(),"billType":"saleOrder","processId":processId}})
+      let ll = this.processList.filter(item => item.processId==processId);
+      console.log("ll.sort===>",ll)
+      this.$router.push({name: "workOrderPreviewA", params: {"ids": this.entryIds.join(),"billType":"saleOrder","processId":processId,"processSort":ll[0].sort}})
 
     },
     openProcessPlan(){
-      listProcess({pageNum: 1,pageSize: 999999 ,status: '0'} ).then(response => {
-        this.processList = response.rows;
-      });
+      //查询默认工艺路线
+      getRoute(9).then(res =>{
+        this.processList = res.data.routeProcessList;
+      })
       this.dialogFormVisible=true;
     },
     openSalOutForm(){

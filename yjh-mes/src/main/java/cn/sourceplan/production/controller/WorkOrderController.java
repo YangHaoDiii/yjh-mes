@@ -188,4 +188,21 @@ public class WorkOrderController extends BaseController
         return workOrderService.preview(ids,billType);
     }
 
+
+    /**
+     * 查询上一道工序的报工数据
+     * salOrderEntryIds 销售订单分录ids
+     * sort 当前工序顺序
+     */
+    @GetMapping("/getFrontProcessReport")
+    public AjaxResult getFrontProcessReport(String salOrderEntryIds,int sort)
+    {
+        String[] split = salOrderEntryIds.split("," );
+        Long[] lArr = new Long[split.length];
+        for (int i = 0; i < split.length; i++) {
+            lArr[i] = Long.valueOf(split[i]);
+        }
+        return AjaxResult.success(workOrderService.getFrontProcessReport(lArr,sort)) ;
+    }
+
 }

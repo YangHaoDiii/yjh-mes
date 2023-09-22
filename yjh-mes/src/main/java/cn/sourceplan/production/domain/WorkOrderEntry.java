@@ -139,4 +139,8 @@ public class WorkOrderEntry
     /** 备注 */
     private String remark;
 
+
+    /** 工序顺序 */
+    private Integer processSort;
+
 }

@@ -266,7 +266,7 @@
       </el-row>
 
       <div slot="footer" class="dialog-footer">
-<!--        <el-button type="primary" style="margin-top: 20px;" @click="closeButton">关闭</el-button>-->
+        <el-button type="primary" style="margin-top: 20px;" @click="closeButton">关闭</el-button>
         <el-button type="primary" style="margin-top: 20px;" @click="handleAdd" :disabled="buttonDisabled">保存工单
         </el-button>
       </div>
@@ -283,10 +283,10 @@ import {
   batchAddWorkOrder,
   listWorkOrderPreview,
   updateWorkOrder,
-  batchAddWorkOrderByJson
+  batchAddWorkOrderByJson,
+  getFrontProcessReport
 } from '@/api/mes/production/workOrder'
 import Treeselect from "@riophae/vue-treeselect";
-
 import MaterialSelect from '@/components/mes/materialSelect'
 import {delSaleOrder, listEntryByIds} from '@/api/mes/sale/saleOrder'
 import {listWorkshop} from '@/api/mes/masterdata/workshop'
@@ -376,18 +376,22 @@ export default {
     };
   },
   created() {
-    this.getList();
+    //this.getList();
     this.getEquipmentList();
     this.getStation();
+  },
+  activated() {
+    this.cleanData();
+    this.getList();
   },
   methods: {
     /** 查询工单列表 */
     getList() {
       let ids = this.$route.params.ids;
       let processId = this.$route.params.processId;
+      this.processSort = this.$route.params.processSort;
 
       if (ids === undefined || ids == null) {
-
         this.$confirm('此页面无任何可生成的排产计划,请重新操作', '提示', {
           confirmButtonText: '确定',
           type: 'warning'
@@ -397,7 +401,6 @@ export default {
         })
         return;
       }
-
       getProcess(processId).then(response => {
         this.process = response.data;
         //扩展字段结构
@@ -440,13 +443,19 @@ export default {
             extendFieldJson: soe.extendFieldJson,
             reportMaterialId : soe.materialId,
             reportMaterialName: soe.materialName,
-            reportSpecification : soe.materialSpecification
+            reportSpecification : soe.materialSpecification,
+            processSort:this.processSort
           })
           this.form.workOrderList.push(workOrder);
         }
         //放到第一行数据中
         this.form.workOrderList[0].reportEntryList=reportEntryList;
-        this.onRowClick();
+        //将上一道工序的报工携带到本道的领料上
+        getFrontProcessReport({salOrderEntryIds: ids,sort: this.processSort}).then(res =>{
+          this.form.workOrderList[0].pickEntryList=res.data;
+          this.onRowClick();
+        })
+
         console.log("this.form.workOrderList===>",this.form.workOrderList)
       })
     },
@@ -500,8 +509,9 @@ export default {
       let billType = this.$route.params.billType;
       let path = "/index";
       if (billType === "saleOrder") {
-        path = "/sal/saleOrder"
+        path = "/pro/saleOrder"
       }
+      console.log("path========>",path)
       const obj = {path: path};
       this.$tab.closeOpenPage(obj);
     },
@@ -555,6 +565,7 @@ export default {
         pIndex: index,
         sort: index + 1,
         qcType: 'D',
+        processSort:this.processSort
       }
       entry.extendFieldJson = {};
       for (let i = 0; i < this.entryFieldExtendList.length; i++) {
@@ -684,6 +695,13 @@ export default {
       return (restaurant) => {
         return (restaurant.value.toLowerCase().indexOf(queryString.toLowerCase()) === 0);
       };
+    },
+    cleanData(){
+      this.form ={
+        workOrderList: [],
+        reportEntryList: [],
+        pickEntryList: []
+      }
     }
   }
 };

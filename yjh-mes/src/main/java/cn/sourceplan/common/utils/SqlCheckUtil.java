@@ -1,12 +1,15 @@
 package cn.sourceplan.common.utils;
 
 import cn.sourceplan.common.mapper.SqlCheckMapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /**
  * 自定义SQL查询/校验工具类
@@ -76,5 +79,42 @@ public class SqlCheckUtil {
         Object i = sqlCheckMapper.executeCustomSql(customSql);
         return i;
     }
+
+    /**
+     *
+     * 封装过滤条件
+     * 例如  传递 12
+     * 查询   "sourceInfo": "{\"saleOrderEntryId\":[12,13]}" 这种格式的数据书
+     * @param fieldName 例如 saleOrderEntryId
+     */
+    public static String querySourceInfo(String fieldName,Long[] ids) {
+
+
+        String sql="";
+        sql+=" and (";
+
+        for (int i = 0; i < ids.length; i++) {
+
+            //处于中间
+            sql+="source_info like concat('%,',"+ids[i]+",',%' ) or ";
+            //处于末尾
+            sql+="source_info like concat('%,',"+ids[i]+",']}')or ";
+            //处于开头
+            sql+="source_info like concat('{\""+fieldName+"\":[',"+ids[i]+",',%' ) or ";
+            //只有一个
+            sql+="source_info = concat('{\""+fieldName+"\":[',"+ids[i]+",']}')";
+
+            //不是最后一个
+            if(i!=ids.length-1){
+                sql+=" or ";
+            }
+
+        }
+        sql+=")";
+
+
+        return sql;
+    }
+
 
 }

@@ -34,6 +34,7 @@ import cn.sourceplan.sale.domain.SalOrderEntry;
 import cn.sourceplan.sale.mapper.SalOrderEntryMapper;
 import cn.sourceplan.warehouse.domain.RealTimeInventory;
 import cn.sourceplan.warehouse.mapper.RealTimeInventoryMapper;
+import org.jeecgframework.minidao.annotation.Sql;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
@@ -305,9 +306,6 @@ public class WorkOrderServiceImpl implements IWorkOrderService
         return AjaxResult.success();
     }
 
-
-
-
     /**
      * 新增工单
      *
@@ -389,7 +387,7 @@ public class WorkOrderServiceImpl implements IWorkOrderService
         workOrderMapper.deleteWorkOrderEntryByWorkorderId(workOrder.getId());
         insertWorkOrderEntry(workOrder);
 
-        int i = workOrderMapper.updateWorkOrder(workOrder);
+        int i = workOrderMapper.updateById(workOrder);
         return i > 0 ? AjaxResult.success() : AjaxResult.error();
     }
 
@@ -553,7 +551,7 @@ public class WorkOrderServiceImpl implements IWorkOrderService
             }
             if (list.size() > 0)
             {
-                workOrderMapper.batchWorkOrderEntry(list);
+                workOrderEntryMapper.insertBatchSomeColumn(list);
             }
         }
     }
@@ -721,5 +719,64 @@ public class WorkOrderServiceImpl implements IWorkOrderService
             }
         }
         return workOrderList;
+    }
+    @Override
+    public List<WorkOrderEntry> getFrontProcessReport(Long[] salOrderEntryIds, int sort) {
+
+        String sql = SqlCheckUtil.querySourceInfo("saleOrderEntryId", salOrderEntryIds);
+
+        QueryWrapper<WorkOrder> qw = new QueryWrapper<>();
+        qw.apply(" pro_status != 'E'  "+sql);
+        List<WorkOrder> workOrderList = workOrderMapper.selectList(qw);
+        //去重
+        workOrderList= workOrderList.stream().distinct().collect(Collectors.toList());
+        List<WorkOrderEntry> resList = new ArrayList<>();
+        for (int i = 0; i < workOrderList.size(); i++) {
+            WorkOrder workOrder = workOrderList.get(i);
+            QueryWrapper<WorkOrderEntry> woeQw = new QueryWrapper<>();
+            woeQw.eq("workorder_id",workOrder.getId());
+            List<WorkOrderEntry> workOrderEntryList = workOrderEntryMapper.selectList(woeQw);
+            //查找上一个
+            for (int j = 0; j < workOrderEntryList.size(); j++) {
+                WorkOrderEntry itemA = workOrderEntryList.get(j);
+                itemA.setPickMaterialId(itemA.getReportMaterialId());
+                itemA.setPickMaterialName(itemA.getReportMaterialName());
+                itemA.setPickQuantity(itemA.getReportQuantity());
+                itemA.setPickSpecification(itemA.getReportSpecification());
+                itemA.setId(null);
+                itemA.setWorkorderId(null);
+                if(itemA.getProcessSort()== sort-1 && itemA.getType().equals("report")){
+                    itemA.setType("pick");
+                    resList.add(itemA);
+                }
+            }
+        }
+        //上一个没有再找上一级，最多找两级
+        if(resList.size()==0){
+            for (int i = 0; i < workOrderList.size(); i++) {
+                WorkOrder workOrder = workOrderList.get(i);
+                QueryWrapper<WorkOrderEntry> woeQw = new QueryWrapper<>();
+                woeQw.eq("workorder_id",workOrder.getId());
+                List<WorkOrderEntry> workOrderEntryList = workOrderEntryMapper.selectList(woeQw);
+                //查找上一个
+                for (int j = 0; j < workOrderEntryList.size(); j++) {
+                    WorkOrderEntry itemA = workOrderEntryList.get(j);
+                    itemA.setPickMaterialId(itemA.getReportMaterialId());
+                    itemA.setPickMaterialName(itemA.getReportMaterialName());
+                    itemA.setPickQuantity(itemA.getReportQuantity());
+                    itemA.setPickSpecification(itemA.getReportSpecification());
+                    itemA.setId(null);
+                    itemA.setWorkorderId(null);
+                    if(itemA.getProcessSort()== sort-2 && itemA.getType().equals("report")){
+                        itemA.setType("pick");
+                        resList.add(itemA);
+                    }
+                }
+            }
+        }
+
+
+
+        return resList;
     }
 }

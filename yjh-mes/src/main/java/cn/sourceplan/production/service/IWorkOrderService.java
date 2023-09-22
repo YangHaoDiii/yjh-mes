@@ -1,11 +1,12 @@
 package cn.sourceplan.production.service;
 
-import java.util.List;
-
 import cn.sourceplan.common.core.domain.AjaxResult;
 import cn.sourceplan.common.core.page.TableDataInfo;
 import cn.sourceplan.production.domain.WorkOrder;
+import cn.sourceplan.production.domain.WorkOrderEntry;
 import com.alibaba.fastjson2.JSONObject;
+
+import java.util.List;
 
 /**
  * 工单Service接口
@@ -92,4 +93,10 @@ public interface IWorkOrderService
 
     AjaxResult batchAddByJson(JSONObject jsonObject);
 
+    /**
+     * 查询上一道工序的报工数据
+     * @param  salOrderEntryIds 销售订单分录ids
+     * @param  sort 当前工序顺序
+     */
+    List<WorkOrderEntry> getFrontProcessReport(Long[] salOrderEntryIds, int sort);
 }

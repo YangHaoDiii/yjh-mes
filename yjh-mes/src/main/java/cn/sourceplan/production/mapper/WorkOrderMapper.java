@@ -52,14 +52,6 @@ public interface WorkOrderMapper extends BaseMapper<WorkOrder>
     List<WorkOrder> selectWorkOrderAllList(WorkOrder workOrder);
 
     /**
-     * 修改工单
-     *
-     * @param workOrder 工单
-     * @return 结果
-     */
-    int updateWorkOrder(WorkOrder workOrder);
-
-    /**
      * 批量删除工单
      *
      * @param ids 需要删除的数据主键集合
@@ -74,15 +66,6 @@ public interface WorkOrderMapper extends BaseMapper<WorkOrder>
      * @return 结果
      */
     int deleteWorkOrderEntryByWorkorderIds(Long[] ids);
-
-    /**
-     * 批量新增工单分录
-     *
-     * @param workOrderEntryList 工单分录列表
-     * @return 结果
-     */
-    int batchWorkOrderEntry(List<WorkOrderEntry> workOrderEntryList);
-
 
     /**
      * 通过工单主键删除工单分录信息

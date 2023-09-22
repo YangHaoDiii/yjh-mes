@@ -8,6 +8,7 @@ import java.util.List;
 import cn.hutool.core.util.NumberUtil;
 import cn.sourceplan.common.domain.SysCodeRule;
 import cn.sourceplan.common.service.ISysCodeRuleService;
+import cn.sourceplan.common.utils.SqlCheckUtil;
 import cn.sourceplan.finance.domain.SaleOutAccountBill;
 import cn.sourceplan.finance.domain.SaleOutAccountEntry;
 import cn.sourceplan.finance.service.ISaleOutAccountBillService;
@@ -292,11 +293,8 @@ public class SaleOutServiceImpl implements ISaleOutService
                     //回写生产订单状态为已发货状态 F
                     //"sourceInfo": "{\"saleOrderEntryId\":[12,13]}"
                     QueryWrapper<WorkOrder> qw = new QueryWrapper<>();
-                    qw.like("source_info",","+saleOrderEntryId+",").or();
-                    qw.likeLeft("source_info",","+saleOrderEntryId+"]}").or();
-                    qw.likeRight("source_info","{\"saleOrderEntryId\":["+saleOrderEntryId+",").or();
-                    qw.eq("source_info","{\"saleOrderEntryId\":["+saleOrderEntryId+"]}");
-
+                    Long[] lArr = {saleOrderEntryId};
+                    qw.apply("1=1"+SqlCheckUtil.querySourceInfo("saleOrderEntryId",lArr));
                     List<WorkOrder> workOrderList = workOrderMapper.selectList(qw);
                     for (int i = 0; i < workOrderList.size(); i++) {
                         WorkOrder workOrder = workOrderList.get(i);
