@@ -2,6 +2,7 @@ package cn.sourceplan.sale.mapper;
 
 import java.util.List;
 
+import cn.sourceplan.sale.domain.SalOrderEntry;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import cn.sourceplan.sale.domain.SalOrder;
 import org.apache.ibatis.annotations.Param;
@@ -30,7 +31,7 @@ public interface SalOrderMapper extends BaseMapper<SalOrder>
      * @param salOrder 销售订单
      * @return 销售订单集合
      */
-    List<SalOrder> selectSalOrderList(SalOrder salOrder);
+    List<SalOrderEntry> selectSalOrderList(SalOrder salOrder);
 
     /**
      * 批量删除销售订单
@@ -56,6 +57,11 @@ public interface SalOrderMapper extends BaseMapper<SalOrder>
      */
     int deleteSalOrderEntryByMainId(Long id);
 
-
+    /**
+     * 查询已发货数量
+     *
+     * @param orderEntryId 销售订单子表ID
+     * @return 结果
+     */
     Float selectSaleOutQuantity (@Param("orderEntryId") Long orderEntryId);
 }

@@ -622,13 +622,6 @@ export default {
   }
 };
 </script>
-<style>
-/* 用来设置当前页面element全局table 选中某行时的背景色*/
-.el-table__body tr.current-row>td{
-  background-color: #f19944 !important;
-  /* color: #f19944; */  /* 设置文字颜色，可以选择不设置 */
-}
-</style>
 <style lang="scss">
 .tableBox {
   th {

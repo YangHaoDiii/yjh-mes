@@ -1,8 +1,12 @@
 package cn.sourceplan.sale.controller;
 
+import java.io.IOException;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
+import cn.sourceplan.common.utils.FieldExtendUtil;
+import cn.sourceplan.sale.domain.SalOrderEntry;
+import com.alibaba.fastjson2.JSONArray;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,7 +59,7 @@ public class SalOrderController extends BaseController
         }
         salOrder.setStatus(saleOrderStatus);
         startPage();
-        List<SalOrder> list = salOrderService.selectSalOrderList(salOrder);
+        List<SalOrderEntry> list = salOrderService.selectSalOrderList(salOrder);
         return getDataTable(list);
     }
 
@@ -66,9 +70,24 @@ public class SalOrderController extends BaseController
     @PostMapping("/export")
     public void export(HttpServletResponse response, SalOrder salOrder)
     {
-        List<SalOrder> list = salOrderService.selectSalOrderList(salOrder);
-        ExcelUtil<SalOrder> util = new ExcelUtil<SalOrder>(SalOrder.class);
-        util.exportExcel(response, list, "销售订单数据");
+        String saleOrderStatus = "";
+        if(org.apache.commons.lang3.StringUtils.isNotBlank(salOrder.getStatus())){
+            String[] split = salOrder.getStatus().split(",");
+            for (int i = 0; i < split.length; i++) {
+                saleOrderStatus+="'"+split[i]+"'";
+                if(i!=split.length-1){
+                    saleOrderStatus+=",";
+                }
+            }
+        }
+        salOrder.setStatus(saleOrderStatus);
+        List<SalOrderEntry> list = salOrderService.selectSalOrderList(salOrder);
+        JSONArray jsonArray = new JSONArray(list);
+        try {
+            FieldExtendUtil.exportExcelByJson("saleOrderEntry",jsonArray,response);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     /**

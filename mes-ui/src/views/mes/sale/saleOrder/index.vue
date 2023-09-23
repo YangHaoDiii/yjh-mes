@@ -105,16 +105,16 @@
           v-hasPermi="['sale:saleOrder:remove']"
         >删除</el-button>
       </el-col>
-<!--      <el-col :span="1.5">-->
-<!--        <el-button-->
-<!--          type="warning"-->
-<!--          plain-->
-<!--          icon="el-icon-download"-->
-<!--          size="mini"-->
-<!--          @click="handleExport"-->
-<!--          v-hasPermi="['sale:saleOrder:export']"-->
-<!--        >导出</el-button>-->
-<!--      </el-col>-->
+      <el-col :span="1.5">
+        <el-button
+          type="warning"
+          plain
+          icon="el-icon-download"
+          size="mini"
+          @click="handleExport"
+          v-hasPermi="['sale:saleOrder:export']"
+        >导出</el-button>
+      </el-col>
 <!--   标准计划排产    -->
 <!--      <el-col :span="1.5">-->
 <!--        <el-button-->
@@ -158,7 +158,9 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="saleOrderList" @selection-change="handleSelectionChange"   @row-click="onRowClick" highlight-current-row class="tableBox" height="550" >
+    <el-table v-loading="loading" :data="saleOrderList" @selection-change="handleSelectionChange"
+              :row-class-name="tableRowClassName"
+              @row-click="onRowClick" highlight-current-row class="tableBox" height="550" >
       <el-table-column type="selection" width="40" align="center" />
       <div v-for="(item,index) in entryFieldExtendList" >
           <el-table-column :label="item.fieldName" align="center"  :width="item.width" show-overflow-tooltip='true' >
@@ -169,6 +171,9 @@
               </span>
               <span v-else-if="item.type.includes('dict:')">
                   <dict-tag :options="dict.type[dictFormat(item)]" :value="fieldFormat(scope.row,item)"/>
+              </span>
+              <span v-else-if="item.field==='quantity'">
+                 已发:{{scope.row.saleOutQuantity==null?0:scope.row.saleOutQuantity}}/{{scope.row.quantity}}
               </span>
               <span v-else>{{fieldFormat(scope.row,item)}}</span>
             </template>
@@ -529,17 +534,17 @@ export default {
           _this.getList();
         })
       })
-
+    },
+    tableRowClassName({row, rowIndex}) {
+      if (row.status === 'B') {
+        return 'warning-row';
+      }
+      return '';
     }
   }
 };
 </script>
 <style lang="scss">
-/* 用来设置当前页面element全局table 选中某行时的背景色*/
-.el-table__body tr.current-row>td{
-  background-color: #f19944 !important;
-  /* color: #f19944; */  /* 设置文字颜色，可以选择不设置 */
-}
 .tableBox {
   th {
     padding: 0 !important;
@@ -552,4 +557,8 @@ export default {
     line-height: 15px;
   }
 }
+.el-table .warning-row {
+  background: #76CBE0 ;
+}
+
 </style>

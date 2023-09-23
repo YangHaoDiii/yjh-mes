@@ -4,6 +4,7 @@ import java.util.List;
 
 import cn.sourceplan.common.core.domain.AjaxResult;
 import cn.sourceplan.sale.domain.SalOrder;
+import cn.sourceplan.sale.domain.SalOrderEntry;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Update;
 
@@ -29,7 +30,7 @@ public interface ISalOrderService
      * @param salOrder 销售订单
      * @return 销售订单集合
      */
-    List<SalOrder> selectSalOrderList(SalOrder salOrder);
+    List<SalOrderEntry> selectSalOrderList(SalOrder salOrder);
 
     /**
      * 新增销售订单

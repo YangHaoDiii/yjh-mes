@@ -745,7 +745,7 @@ public class WorkOrderServiceImpl implements IWorkOrderService
                 itemA.setPickSpecification(itemA.getReportSpecification());
                 itemA.setId(null);
                 itemA.setWorkorderId(null);
-                if(itemA.getProcessSort()== sort-1 && itemA.getType().equals("report")){
+                if((itemA.getProcessSort()==null?-1:itemA.getProcessSort())== sort-1 && itemA.getType().equals("report")){
                     itemA.setType("pick");
                     resList.add(itemA);
                 }

@@ -52,7 +52,7 @@ public class SalOrderServiceImpl implements ISalOrderService
      * @return 销售订单
      */
     @Override
-    public List<SalOrder> selectSalOrderList(SalOrder salOrder)
+    public List<SalOrderEntry> selectSalOrderList(SalOrder salOrder)
     {
         String[] saleDateQuery = salOrder.getSaleDateQuery();
         String[] deliveryDateQuery = salOrder.getDeliveryDateQuery();
@@ -77,7 +77,15 @@ public class SalOrderServiceImpl implements ISalOrderService
                 map.put("deliveryDateEnd",format);
             }
         }
-        return salOrderMapper.selectSalOrderList(salOrder);
+        //封装已发货数量
+        List<SalOrderEntry> salOrderEntryList = salOrderMapper.selectSalOrderList(salOrder);
+        for (int i = 0; i < salOrderEntryList.size(); i++) {
+            SalOrderEntry salOrderEntry = salOrderEntryList.get(i);
+            Float aFloat = salOrderMapper.selectSaleOutQuantity(salOrderEntry.getId());
+            salOrderEntry.setSaleOutQuantity(aFloat);
+        }
+
+        return salOrderEntryList;
     }
 
     /**
@@ -130,7 +138,7 @@ public class SalOrderServiceImpl implements ISalOrderService
 
         SalOrder salOrder = new SalOrder();
         salOrder.getParams().put("entryIds",ids);
-        List<SalOrder> salOrders = selectSalOrderList(salOrder);
+        List<SalOrderEntry> salOrders = selectSalOrderList(salOrder);
         return AjaxResult.success(salOrders);
     }
 
