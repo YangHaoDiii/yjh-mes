@@ -161,7 +161,7 @@ export default {
       // 查询参数
       queryParams: {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 30,
         snCode: null,
         materialNumber: null,
         materialName: null,

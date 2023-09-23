@@ -214,7 +214,7 @@ export default {
       // 查询参数
       queryParams: {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 30,
         userName: null,
         payrollDate: null,
         status: null,

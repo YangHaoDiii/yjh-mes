@@ -124,7 +124,7 @@ export default {
       // 查询参数
       queryParams: {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 30,
         roleId: undefined,
         userName: undefined,
         phonenumber: undefined

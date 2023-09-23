@@ -136,7 +136,7 @@ export default {
       // 查询参数
       queryParams: {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 30,
       },
       // 表单参数
       form: {},
