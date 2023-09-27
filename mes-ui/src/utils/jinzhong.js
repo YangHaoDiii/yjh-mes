@@ -25,10 +25,14 @@ export function fieldFormat(row,item){
     //没有子属性
     let arr = item.field.split(".");
     if (arr.length<=1){
+      console.log("row[item.field]===>",row[item.field])
       return row[item.field];
     }else{
       let aon =arr[0];
       let son = arr[1];
+      if(row[aon]==null){
+        return '';
+      }
       return row[aon][son];
     }
   }else{
