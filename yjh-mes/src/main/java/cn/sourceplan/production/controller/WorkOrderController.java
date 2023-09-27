@@ -153,7 +153,6 @@ public class WorkOrderController extends BaseController
         Integer priority = workOrder.getPriority();
         Long id = workOrder.getId();
         Object o = SqlCheckUtil.executeCustomSql("Update pro_workorder Set priority = " + priority + " Where id =" + id);
-
         return AjaxResult.success();
     }
 
@@ -203,6 +202,17 @@ public class WorkOrderController extends BaseController
             lArr[i] = Long.valueOf(split[i]);
         }
         return AjaxResult.success(workOrderService.getFrontProcessReport(lArr,sort)) ;
+    }
+
+    /**
+     * 给工单进行自定义排序
+     */
+    @PostMapping("/updateCustomSort")
+    public AjaxResult updateCustomSort(@RequestBody List<WorkOrder> workOrderList)
+    {
+        int i = workOrderService.updateCustomSort(workOrderList);
+
+        return AjaxResult.success();
     }
 
 }

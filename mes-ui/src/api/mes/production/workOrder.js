@@ -97,3 +97,12 @@ export function getFrontProcessReport(params) {
     params: params
   })
 }
+
+// 工单自定义排序
+export function updateCustomSort(data) {
+  return request({
+    url: '/production/workOrder/updateCustomSort',
+    method: 'post',
+    data: data
+  })
+}

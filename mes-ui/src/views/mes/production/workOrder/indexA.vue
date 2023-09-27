@@ -81,6 +81,7 @@
         <el-button
           plain
           size="mini"
+          icon="el-icon-video-play"
           :disabled="multiple"
           @click="proStatusUpdate('B')"
           v-hasPermi="['production:workOrder:edit']"
@@ -90,6 +91,7 @@
         <el-button
           plain
           size="mini"
+          icon="el-icon-video-pause"
           :disabled="multiple"
           @click="proStatusUpdate('C')"
           v-hasPermi="['production:workOrder:edit']"
@@ -99,6 +101,7 @@
         <el-button
           plain
           size="mini"
+          icon="el-icon-close"
           :disabled="multiple"
           @click="proStatusUpdate('E')"
           v-hasPermi="['production:workOrder:edit']"
@@ -108,6 +111,7 @@
         <el-button
           plain
           size="mini"
+          icon="el-icon-link"
           :disabled="single"
           @click="queryReportClick()"
           v-hasPermi="['production:report:list']"
@@ -122,6 +126,24 @@
 <!--          v-hasPermi="['quality:reportQuality:list']"-->
 <!--        >下查质检记录</el-button>-->
 <!--      </el-col>-->
+      <el-col :span="1.5">
+        <el-button
+          plain
+          size="mini"
+          :disabled="single"
+          icon="el-icon-caret-top"
+          @click="customSort('up')"
+        >上移</el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          plain
+          size="mini"
+          :disabled="single"
+          icon="el-icon-caret-bottom"
+          @click="customSort('down')"
+        >下移</el-button>
+      </el-col>
       <el-col :span="1.5">
         <el-button
           type="warning"
@@ -273,7 +295,7 @@
 <script>
 import {
   listWorkOrder,
-  delWorkOrder, editProStatus,getWorkOrder
+  delWorkOrder, editProStatus,getWorkOrder,updateCustomSort
 } from '@/api/mes/production/workOrder'
 import { listFieldExtend } from "@/api/mes/system/fieldExtend";
 import { listRoute,getRoute } from "@/api/mes/production/route";
@@ -616,6 +638,56 @@ export default {
     getEquipmentList(){
       listEquipment({pageSize:99999}).then(res =>{
         this.equipmentList = res.rows;
+      })
+    },
+    customSort(type){
+      const id =this.ids[0];
+      console.log("ids====>",id);
+      let updateList = [];
+      let workOrder ={};
+      let currentIndex =-1;
+      for (let i = 0; i < this.workOrderList.length; i++) {
+        if(this.workOrderList[i].id ==id){
+          workOrder =this.workOrderList[i]
+          currentIndex =i ;
+        }
+      }
+      //当选选中行序号
+      let customSort =workOrder.customSort;
+      console.log("this.queryParams.params.equipmentIds===>",this.queryParams.params.equipmentIds)
+      if(this.queryParams.params.equipmentIds==null||this.queryParams.params.equipmentIds==''){
+        this.$modal.msgWarning("只能通过设备进行自定义排序")
+        return;
+      }
+      //上移
+      if(type==='up'){
+        if(currentIndex==-1||currentIndex==0){
+          this.$modal.msgWarning("已经无法上移")
+          return;
+        }
+
+        //传递参数，交换序号
+        workOrder.customSort=customSort-1;
+        updateList.push(workOrder);
+        let workOrderB= this.workOrderList[currentIndex-1];
+        workOrderB.customSort=customSort;
+        updateList.push(workOrderB);
+      }
+      //下移
+      if(type==='down'){
+        if(currentIndex==this.workOrderList.length-1){
+          this.$modal.msgWarning("已经无法下移")
+          return;
+        }
+        //传递参数，交换序号
+        workOrder.customSort=customSort+1;
+        updateList.push(workOrder);
+        let workOrderB= this.workOrderList[currentIndex+1];
+        workOrderB.customSort=customSort;
+        updateList.push(workOrderB);
+      }
+      updateCustomSort(updateList).then(res =>{
+        this.handleQuery();
       })
 
     }

@@ -158,4 +158,8 @@ public class WorkOrder extends BaseEntity
     @TableField(exist = false)
     private JSONObject extendFieldJson;
 
+    /** 自定义编号
+     *  为移动端服务，根据工位，设备自定义排序
+     * */
+    private Integer customSort;
 }

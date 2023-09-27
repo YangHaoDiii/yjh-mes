@@ -34,6 +34,7 @@ import cn.sourceplan.sale.domain.SalOrderEntry;
 import cn.sourceplan.sale.mapper.SalOrderEntryMapper;
 import cn.sourceplan.warehouse.domain.RealTimeInventory;
 import cn.sourceplan.warehouse.mapper.RealTimeInventoryMapper;
+import javafx.beans.binding.BooleanBinding;
 import org.jeecgframework.minidao.annotation.Sql;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -150,35 +151,50 @@ public class WorkOrderServiceImpl implements IWorkOrderService
         //拼接子表查询语句
         String entryWhereSql = "";
         //查询工序
+        Boolean isSort = false;
         String processIds = (String)map.get("processIds");
         if(StringUtils.isNotBlank(processIds)){
             entryWhereSql+="and b.process_id in ("+processIds+")";
+            isSort=true;
         }
         //查询设备
         String equipmentIds = (String)map.get("equipmentIds");
         if(StringUtils.isNotBlank(equipmentIds)){
             entryWhereSql+="and b.machine_id in ("+equipmentIds+")";
+            isSort=true;
         }
         map.put("entryWhereSql",entryWhereSql);
+        if(isSort){
+            map.put("sortSql"," custom_sort asc, ");
+        }
         workOrder.setParams(map);
         //先查所有
-        List<WorkOrder> workOrderListALl = workOrderMapper.selectWorkOrderAllList(workOrder);
+        List<WorkOrder> workOrderListALl = workOrderMapper.selectWorkOrderList(workOrder);
+        //初始化自定义排序
+        if(isSort){
+            workOrderListALl =initCustomSort(workOrderListALl);
+        }
+
         List<WorkOrder> workOrderList;
+        int size = workOrderListALl.size();
         if(!isAll){
             //分页查询
             Integer pageNum = Integer.valueOf(ServletUtils.getParameter("pageNum"))  ;
             Integer pageSize = Integer.valueOf(ServletUtils.getParameter("pageSize")) ;
-            map.put("pageNum",(pageNum-1)*pageSize);
-            map.put("pageSize",pageSize);
-            workOrder.setParams(map);
-            workOrderList = workOrderMapper.selectWorkOrderList(workOrder);
+            //如果时最后一页
+            if(size<(pageNum-1)*pageSize+pageSize){
+                workOrderList = workOrderListALl.subList((pageNum-1)*pageSize,size);
+            }else{
+                workOrderList = workOrderListALl.subList((pageNum-1)*pageSize,(pageNum-1)*pageSize+pageSize);
+            }
+
         }else{
             //查所有
             workOrderList=workOrderListALl;
         }
         workOrderList =setSaleOrder(workOrderList);
         TableDataInfo dataTable =getDataTable(workOrderList);
-        dataTable.setTotal(workOrderListALl.size());
+        dataTable.setTotal(size);
         return dataTable;
     }
 
@@ -775,8 +791,26 @@ public class WorkOrderServiceImpl implements IWorkOrderService
             }
         }
 
-
-
         return resList;
+    }
+
+    private List<WorkOrder> initCustomSort(List<WorkOrder> workOrderListALl) {
+
+        for (int i = 0; i < workOrderListALl.size(); i++) {
+            WorkOrder workOrder = workOrderListALl.get(i);
+            workOrder.setCustomSort(i+1);
+            workOrderMapper.updateById(workOrder);
+        }
+        return workOrderListALl;
+    }
+
+    @Override
+    public int updateCustomSort(List<WorkOrder> workOrderList) {
+        int l =0;
+        for (int i = 0; i < workOrderList.size(); i++) {
+            WorkOrder workOrder = workOrderList.get(i);
+            l+=workOrderMapper.updateCustomSort(workOrder);;
+        }
+        return l;
     }
 }

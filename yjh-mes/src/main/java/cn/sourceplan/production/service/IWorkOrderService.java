@@ -99,4 +99,6 @@ public interface IWorkOrderService
      * @param  sort 当前工序顺序
      */
     List<WorkOrderEntry> getFrontProcessReport(Long[] salOrderEntryIds, int sort);
+
+    int updateCustomSort(List<WorkOrder> workOrderList);
 }

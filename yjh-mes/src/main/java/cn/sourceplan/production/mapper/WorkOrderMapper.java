@@ -42,15 +42,6 @@ public interface WorkOrderMapper extends BaseMapper<WorkOrder>
      */
     List<WorkOrder> selectWorkOrderList(WorkOrder workOrder);
 
-
-    /**
-     * 查询全部工单
-     *
-     * @param workOrder 工单
-     * @return 工单集合
-     */
-    List<WorkOrder> selectWorkOrderAllList(WorkOrder workOrder);
-
     /**
      * 批量删除工单
      *
@@ -101,4 +92,13 @@ public interface WorkOrderMapper extends BaseMapper<WorkOrder>
      * @return 结果
      */
     int selectWorkOrderCount (@Param("whereSql") String whereSql);
+
+    /**
+     * 给工单进行自定义排序
+     *
+     * @param workOrder 工单
+     * @return 结果
+     */
+    int updateCustomSort(@Param("workOrder") WorkOrder workOrder);
+
 }

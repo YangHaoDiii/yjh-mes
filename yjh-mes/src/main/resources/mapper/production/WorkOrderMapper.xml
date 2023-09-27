@@ -34,6 +34,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="priority"    column="priority"    />
         <result property="annex"    column="annex"    />
         <result property="extendField"    column="extend_field"    />
+        <result property="customSort"    column="custom_sort"    />
         <association property="workOrderEntryList"
                      javaType="java.util.List"
                      resultMap="WorkOrderEntryResult">
@@ -86,7 +87,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             a.material_unit_id, a.material_unit_name, a.quantity, a.begin_pro_date, a.plan_finish_date,
             a.real_finish_date, a.pro_status, a.remark, a.create_by, a.create_time,
             a.update_by, a.update_time, a.status,a.specification,a.is_postpone,a.priority,a.annex,
-            a.repair_flag,a.extend_field,
+            a.repair_flag,a.extend_field,a.custom_sort,
             b.id as sub_id, b.workshop_id as sub_workshop_id, b.workshop_name as sub_workshop_name, b.station_id as sub_station_id, b.station_name as sub_station_name,
             b.workorder_id as sub_workorder_id, b.process_id as sub_process_id, b.process_name as sub_process_name, b.sort as sub_sort ,b.qc_type as sub_qc_type,
             b.first_qc_quantity as sub_first_qc_quantity,
@@ -132,36 +133,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             ) a
         left join pro_workorder_entry b on b.workorder_id = a.id
         where 1=1 ${params.entryWhereSql}
-        order by pro_status ASC,priority asc,plan_finish_date asc, `number` desc,  material_id asc
+        order by
+        <if test="params.sortSql != null  and params.sortSql != ''"> ${params.sortSql}</if>
+                a.pro_status ASC,
+                 a.priority asc,
+                 a.plan_finish_date asc,
+                 a.`number` desc,
+                a.material_id asc
         <if test="params.pageNum != null  and params.pageSize != null">
             limit #{params.pageNum},#{params.pageSize}
         </if>
     </select>
-
-
-    <select id="selectWorkOrderAllList" parameterType="WorkOrder" resultMap="WorkOrderResult">
-        <include refid="selectWorkOrderVo"/>
-        from
-        ( select * from pro_workorder
-        <where>
-            <if test="number != null  and number != ''"> and `number` like concat('%', #{number}, '%')</if>
-            <if test="batchNumber != null  and batchNumber != ''"> and batch_number like concat('%', #{batchNumber}, '%')</if>
-            <if test="materialId != null "> and material_id = #{materialId}</if>
-            <if test="materialName != null "> and material_name like concat('%', #{materialName}, '%')</if>
-            <if test="materialUnitId != null "> and material_unit_id = #{materialUnitId}</if>
-            <if test="beginProDate != null "> and begin_pro_date = #{beginProDate}</if>
-            <if test="planFinishDate != null "> and plan_finish_date = #{planFinishDate}</if>
-            <if test="realFinishDate != null "> and real_finish_date = #{realFinishDate}</if>
-            <if test="proStatus != null  and proStatus != ''"> and pro_status in (${proStatus}) </if>
-            <if test="status != null  and status != ''"> and `status` = #{status}</if>
-            <if test="isPostpone != null  and isPostpone != ''"> and is_postpone = #{isPostpone}</if>
-        </where>
-        ) a
-        left join pro_workorder_entry b on b.workorder_id = a.id
-        where 1=1 ${params.entryWhereSql}
-        order by pro_status ASC,priority asc,plan_finish_date asc,material_id asc
-    </select>
-
 
     <select id="selectWorkOrderById" parameterType="Long" resultMap="WorkOrderWorkOrderEntryResult">
         <include refid="selectWorkOrderVo"/>
@@ -209,11 +191,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         pro_workorder_entry b
         left join pro_workorder a on a.id = b.workorder_id
         where 1=1 ${map.mainWhereSq} ${map.entryWhereSql}
-        order by a.priority asc
+        order by a.custom_sort, a.priority asc
     </select>
 
     <select id="selectWorkOrderCount" parameterType="String" resultType="Integer">
         select count(1) from pro_workorder where ${whereSql}
 
     </select>
+
+    <update id="updateCustomSort" parameterType="WorkOrder">
+
+        update pro_workorder set custom_sort =#{workOrder.customSort} where id =#{workOrder.id}
+
+    </update>
 </mapper>
