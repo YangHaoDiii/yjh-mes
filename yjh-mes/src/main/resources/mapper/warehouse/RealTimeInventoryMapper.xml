@@ -209,6 +209,24 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                                         WHERE
                                             a.type = 'B'
                                     ) plinto
+                                UNION ALL
+                                SELECT
+                                    *
+                                FROM
+                                    (
+                                        SELECT
+                                            a.warehouse_id,
+                                            a.warehouse_name,
+                                            b.material_id,
+                                            b.material_number,
+                                            b.material_name,
+                                            b.specification,
+                                            b.quantity,
+                                            b.material_unit_name
+                                        FROM
+                                            wm_other_out_entry b
+                                                LEFT JOIN wm_other_out a ON a.id = b.main_id
+                                    ) otherOut
                             ) `out`
                         GROUP BY
                             `out`.warehouse_id,

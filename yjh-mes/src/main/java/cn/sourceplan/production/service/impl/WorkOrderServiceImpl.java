@@ -5,6 +5,7 @@ import java.util.*;
 
 import cn.hutool.core.date.DateUtil;
 import cn.sourceplan.sale.domain.SalOrder;
+import cn.sourceplan.sale.mapper.SalOrderMapper;
 import cn.sourceplan.sale.service.ISalOrderService;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
@@ -71,6 +72,9 @@ public class WorkOrderServiceImpl implements IWorkOrderService
     private RealTimeInventoryMapper realTimeInventoryMapper;
     @Autowired
     private SalOrderEntryMapper salOrderEntryMapper;
+
+    @Autowired
+    private SalOrderMapper salOrderMapper;
 
     @Autowired
     private RouteMapper routeMapper;
@@ -166,6 +170,27 @@ public class WorkOrderServiceImpl implements IWorkOrderService
         map.put("entryWhereSql",entryWhereSql);
         if(isSort){
             map.put("sortSql"," custom_sort asc, ");
+        }
+        //根据销售编号查询
+        String saleOrderNumber = (String)map.get("saleOrderNumber");
+        if(StringUtils.isNotBlank(saleOrderNumber)){
+            QueryWrapper<SalOrder> qwSalOrder = new QueryWrapper<>();
+            qwSalOrder.eq("number",saleOrderNumber);
+            List<SalOrder> salOrders = salOrderMapper.selectList(qwSalOrder);
+            if(salOrders!=null&&salOrders.size()>0){
+                SalOrder salOrder = salOrders.get(0);
+                QueryWrapper<SalOrderEntry> qwSalOrderEntry = new QueryWrapper<>();
+                qwSalOrderEntry.eq("main_id",salOrder.getId());
+                List<SalOrderEntry> salOrderEntryList = salOrderEntryMapper.selectList(qwSalOrderEntry);
+                Long[] lArr = new Long[salOrderEntryList.size()];
+                for (int i = 0; i < salOrderEntryList.size(); i++) {
+                    SalOrderEntry salOrderEntry = salOrderEntryList.get(i);
+                    lArr[i]=salOrderEntry.getId();
+                }
+                if(lArr.length>0){
+                    workOrder.setSourceInfo(SqlCheckUtil.querySourceInfo("saleOrderEntryId",lArr));
+                }
+            }
         }
         workOrder.setParams(map);
         //先查所有

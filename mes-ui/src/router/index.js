@@ -436,6 +436,36 @@ export const dynamicRoutes = [
       }
     ]
   },
+  //其他出库单新增
+  {
+    path: '/mes/otherOut-add',
+    component: Layout,
+    hidden: true,
+    permissions: ['warehouse:otherOut:add'],
+    children: [
+      {
+        path: 'index',
+        component: () => import('@/views/mes/warehouse/otherOut/form'),
+        name: 'form',
+        meta: { title: '其他出库单-新增' , activeMenu: '/mes/warehouse/otherOut'}
+      }
+    ]
+  },
+  //其他出库单编辑
+  {
+    path: '/mes/otherOut-edit',
+    component: Layout,
+    hidden: true,
+    permissions: ['warehouse:otherOut:edit'],
+    children: [
+      {
+        path: 'index/:id(\\d+)',
+        component: () => import('@/views/mes/warehouse/otherOut/form'),
+        name: 'form',
+        meta: { title: '其他出库单-编辑' , activeMenu: '/mes/warehouse/otherOut'}
+      }
+    ]
+  },
 ]
 
 // 防止连续点击多次路由报错

@@ -129,6 +129,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="proStatus != null  and proStatus != ''"> and pro_status in (${proStatus}) </if>
             <if test="status != null  and status != ''"> and `status` = #{status}</if>
             <if test="isPostpone != null  and isPostpone != ''"> and is_postpone = #{isPostpone}</if>
+            <if test="sourceInfo != null  and sourceInfo != ''"> ${sourceInfo}</if>
         </where>
             ) a
         left join pro_workorder_entry b on b.workorder_id = a.id
