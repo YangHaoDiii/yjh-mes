@@ -103,4 +103,7 @@ public class SalOrder extends BaseEntity
     /** 审核人 */
     private String checker;
 
+    /** 开票标记 */
+    private String invoiceMark;
+
 }

@@ -558,6 +558,7 @@ export default {
               saleOut.status='A'
               saleOut.invoiceMark='A'
               saleOut.method='A'
+              saleOut.invoiceMark=saleOrderEntry.salOrder.invoiceMark
               saleOut.saleOutEntryList=[];
               this.form=saleOut;
               console.log("saleOut====>",saleOut)
