@@ -89,6 +89,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="params.beginOutTime != null and params.beginOutTime != '' and params.endOutTime != null and params.endOutTime != ''"> and out_time between #{params.beginOutTime} and #{params.endOutTime}</if>
             <if test="saleOutNumber != null  and saleOutNumber != ''"> and sale_out_number like concat('%', #{saleOutNumber}, '%')</if>
             <if test="shipLocation != null  and shipLocation != ''"> and ship_location like concat('%', #{shipLocation}, '%')</if>
+            <if test="params.specification != null  and params.specification != ''"> and b.specification like concat('%', #{params.specification}, '%')</if>
         </where>
         order by a.sale_out_number desc
     </select>

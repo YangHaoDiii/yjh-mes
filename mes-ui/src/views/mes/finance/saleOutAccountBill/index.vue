@@ -37,6 +37,14 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="规格型号" prop="specification">
+        <el-input
+          v-model="specification"
+          placeholder="请输入规格型号"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="收货车间" prop="shipLocation">
         <el-input
           v-model="queryParams.shipLocation"
@@ -118,10 +126,10 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="saleOutAccountBillList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="saleOutAccountBillList" @selection-change="handleSelectionChange" show-summary :summary-method="getSummaries">
       <el-table-column type="selection" width="55" align="center" />
       <div v-for="(item,index) in entryFieldExtendList" >
-        <el-table-column :label="item.fieldName" align="center"  :width="item.width" show-overflow-tooltip='true' >
+        <el-table-column :label="item.fieldName" align="center"  :width="item.width" show-overflow-tooltip='true' :prop="item.field">
           <template slot-scope="scope">
             <!--  动态属性        -->
             <span v-if="item.type==='date'">
@@ -163,7 +171,6 @@
         </template>
       </el-table-column>
     </el-table>
-
     <pagination
       v-show="total>0"
       :total="total"
@@ -374,6 +381,7 @@ export default {
       open: false,
       // 折扣率时间范围
       daterangeOutTime: [],
+      specification:null,
       // 查询参数
       queryParams: {
         pageNum: 1,
@@ -384,7 +392,7 @@ export default {
         customerName: null,
         invoiceMark: null,
         outTime: null,
-        saleOutNumber: null,
+        saleOutNumber: null
       },
       // 表单参数
       form: {},
@@ -413,11 +421,13 @@ export default {
         ],
       },
       entryFieldExtendList:{},
-      formEntryFieldExtendList:{}
+      formEntryFieldExtendList:{},
     };
   },
   created() {
     this.getFieldExtendList();
+  },
+  mounted(){
     this.getList();
   },
   methods: {
@@ -428,6 +438,9 @@ export default {
       if (null != this.daterangeOutTime && '' != this.daterangeOutTime) {
         this.queryParams.params["beginOutTime"] = this.daterangeOutTime[0];
         this.queryParams.params["endOutTime"] = this.daterangeOutTime[1];
+      }
+      if(null != this.specification && '' != this.specification){
+        this.queryParams.params["specification"] = this.specification;
       }
       listSaleOutAccountBill(this.queryParams).then(response => {
         this.saleOutAccountBillList = response.rows;
@@ -609,7 +622,10 @@ export default {
       return formPropFormat(item);
     },
     countPrice(value,row){
-      row.saleAmount = (row.quantity * row.salePrice).toFixed(3);
+      //row.saleAmount = (row.quantity * row.salePrice).toFixed(3);
+      //天润定制化功能 begin
+      row.saleAmount = (row.extendFieldJson.pingfang * row.salePrice).toFixed(3);
+      //天润定制化功能 end
       this.counttotoalPrice();
     },
     //计算主表合计金额
@@ -644,6 +660,40 @@ export default {
       }
       this.$refs["form"].validate();
     },
+    getSummaries(param){
+      const { columns, data } = param;
+      const sums = [];
+      columns.forEach((column, index) => {
+        if (index === 0) {
+          sums[index] = '合计';
+          return;
+        }
+        const values = data.map(
+          item =>
+            Number(
+              typeof (item[column.property])=="undefined"?
+                item.extendFieldJson[column.property]:
+                item[column.property]
+            )
+        );
+        console.log("data===>",data)
+        if (!values.every(value => isNaN(value))) {
+          sums[index] = values.reduce((prev, curr) => {
+            const value = Number(curr);
+            if (!isNaN(value)) {
+              return prev + curr;
+            } else {
+              return prev;
+            }
+          }, 0);
+          sums[index]= sums[index].toFixed(2);
+        } else {
+          sums[index] = '-';
+        }
+      });
+      return sums;
+    },
   }
 };
 </script>
+

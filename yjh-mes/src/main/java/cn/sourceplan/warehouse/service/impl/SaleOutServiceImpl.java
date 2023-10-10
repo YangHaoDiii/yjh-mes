@@ -151,8 +151,6 @@ public class SaleOutServiceImpl implements ISaleOutService
         List<SaleOutAccountEntry> list = new ArrayList<>();
         //表头标准总金额
         BigDecimal standardAmount = new BigDecimal(0.0);
-        //表头销售金额
-        BigDecimal saleAmount = new BigDecimal(0.0);
 
 
         for (int i = 0; i < saleOutEntryList.size(); i++) {
@@ -182,12 +180,11 @@ public class SaleOutServiceImpl implements ISaleOutService
             saleOutAccountEntry.setStandardAmount(standardAmountE);
             standardAmount=standardAmount.add(standardAmountE);
             //销售单价
-            BigDecimal taxPrice = salOrderEntry.getTaxPrice();
+            BigDecimal taxPrice = saleOutEntry.getPrice();
             saleOutAccountEntry.setSalePrice(taxPrice);
             //销售金额
-            BigDecimal totalTaxPriceE = salOrderEntry.getTotalTaxPrice();
+            BigDecimal totalTaxPriceE = saleOutEntry.getAmount();
             saleOutAccountEntry.setSaleAmount(totalTaxPriceE);
-            saleAmount = saleAmount.add(totalTaxPriceE);
             //折扣金额 = 销售金额 -标准金额
             saleOutAccountEntry.setDiscountAmount(NumberUtil.sub(totalTaxPriceE,standardAmountE));
             //折扣率
@@ -200,16 +197,17 @@ public class SaleOutServiceImpl implements ISaleOutService
         }
 
         //表头封装合计
+        BigDecimal totalAmount = saleOut.getTotalAmount();
         //标准金额
         saleOutAccountBill.setStandardAmount(standardAmount);
         //销售金额
-        saleOutAccountBill.setSaleAmount(saleAmount);
+        saleOutAccountBill.setSaleAmount(totalAmount);
         //折扣金额 = 销售金额 -标准金额
-        saleOutAccountBill.setDiscountAmount(NumberUtil.sub(saleAmount,standardAmount));
+        saleOutAccountBill.setDiscountAmount(NumberUtil.sub(totalAmount,standardAmount));
         //折扣率 = （（销售金额/标准金额）-1）*100
         BigDecimal div = new BigDecimal(0.0);
         if(standardAmount.compareTo(new BigDecimal(0.0))!=0){
-            div=NumberUtil.div(saleAmount, standardAmount);
+            div=NumberUtil.div(totalAmount, standardAmount);
         }
         BigDecimal discountRate = NumberUtil.mul(NumberUtil.sub(div, 1), 100);
         saleOutAccountBill.setDiscountRate(discountRate.doubleValue());

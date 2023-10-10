@@ -115,8 +115,10 @@ public class WorkOrderServiceImpl implements IWorkOrderService
             JSONArray saleOrderEntryId = j.getJSONArray("saleOrderEntryId");
             if(saleOrderEntryId!=null&&saleOrderEntryId.size()>0){
                 SalOrderEntry salOrderEntry = salOrderEntryMapper.selectById(saleOrderEntryId.getLong(0));
-                SalOrder salOrder = salOrderService.selectSalOrderById(salOrderEntry.getMainId());
-                workOrder.setSalOrder(salOrder);
+                if(salOrderEntry!=null){
+                    SalOrder salOrder = salOrderService.selectSalOrderById(salOrderEntry.getMainId());
+                    workOrder.setSalOrder(salOrder);
+                }
             }
             return workOrder;
         }catch (JSONException e) {
@@ -173,25 +175,39 @@ public class WorkOrderServiceImpl implements IWorkOrderService
         }
         //根据销售编号查询
         String saleOrderNumber = (String)map.get("saleOrderNumber");
-        if(StringUtils.isNotBlank(saleOrderNumber)){
+        //根据销售订单客户名称查询
+        String customerName = (String)map.get("saleOrderCustomerName");
+        if(StringUtils.isNotBlank(saleOrderNumber)||StringUtils.isNotBlank(customerName)){
             QueryWrapper<SalOrder> qwSalOrder = new QueryWrapper<>();
-            qwSalOrder.eq("number",saleOrderNumber);
+            if(StringUtils.isNotBlank(saleOrderNumber)){
+                qwSalOrder.eq("number",saleOrderNumber);
+            }
+            if(StringUtils.isNotBlank(customerName)){
+                qwSalOrder.like("customer_name",customerName);
+            }
             List<SalOrder> salOrders = salOrderMapper.selectList(qwSalOrder);
             if(salOrders!=null&&salOrders.size()>0){
-                SalOrder salOrder = salOrders.get(0);
+                Long[] lmArr = new Long[salOrders.size()];
+                for (int i = 0; i < salOrders.size(); i++) {
+                    SalOrder salOrder = salOrders.get(i);
+                    lmArr[i]=salOrder.getId();
+                }
                 QueryWrapper<SalOrderEntry> qwSalOrderEntry = new QueryWrapper<>();
-                qwSalOrderEntry.eq("main_id",salOrder.getId());
+                qwSalOrderEntry.in("main_id",lmArr);
                 List<SalOrderEntry> salOrderEntryList = salOrderEntryMapper.selectList(qwSalOrderEntry);
                 Long[] lArr = new Long[salOrderEntryList.size()];
-                for (int i = 0; i < salOrderEntryList.size(); i++) {
-                    SalOrderEntry salOrderEntry = salOrderEntryList.get(i);
-                    lArr[i]=salOrderEntry.getId();
+                for (int j = 0; j < salOrderEntryList.size(); j++) {
+                    SalOrderEntry salOrderEntry = salOrderEntryList.get(j);
+                    lArr[j]=salOrderEntry.getId();
                 }
                 if(lArr.length>0){
                     workOrder.setSourceInfo(SqlCheckUtil.querySourceInfo("saleOrderEntryId",lArr));
                 }
+            }else{
+                workOrder.setSourceInfo(" and 1=-1 ");
             }
         }
+
         workOrder.setParams(map);
         //先查所有
         List<WorkOrder> workOrderListALl = workOrderMapper.selectWorkOrderList(workOrder);

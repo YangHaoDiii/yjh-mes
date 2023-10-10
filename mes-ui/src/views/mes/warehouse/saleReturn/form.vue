@@ -5,12 +5,12 @@
 
       <el-row>
         <el-col :span="8">
-          <el-form-item label="出库单号" prop="number">
+          <el-form-item label="入库单号" prop="number">
             <el-input v-model="form.number" placeholder="不输入则自动生成" style="width: 220px"/>
           </el-form-item>
         </el-col>
         <el-col :span="8">
-          <el-form-item label="出货仓库" prop="warehouseId">
+          <el-form-item label="入库仓库" prop="warehouseId">
             <el-select v-model="form.warehouseId" clearable filterable  placeholder="请选择仓库" @change="warehouseSelect">
               <el-option
                 v-for="item in warehouseList"
@@ -375,14 +375,14 @@ export default {
     //接收物料弹框返回参数
     onMaterialSelect(obj){
       if(obj != undefined && obj != null){
-        let entryList = this.form.saleReturnEntryList;
-        for (let i = 0; i < entryList.length; i++) {
-          let materialName = entryList[i].materialName;
-          if(materialName === obj.name){
-            this.$modal.msgError("请不要选择重复的产品");
-            return ;
-          }
-        }
+        // let entryList = this.form.saleReturnEntryList;
+        // for (let i = 0; i < entryList.length; i++) {
+        //   let materialName = entryList[i].materialName;
+        //   if(materialName === obj.name){
+        //     this.$modal.msgError("请不要选择重复的产品");
+        //     return ;
+        //   }
+        // }
         console.log("obj==========>",obj)
         let row = this.currentRow;
         row.materialId = obj.id;

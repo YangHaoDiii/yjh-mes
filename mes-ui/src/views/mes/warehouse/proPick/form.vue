@@ -240,7 +240,7 @@ export default {
         quantity:[
           {
             required: true,
-            pattern:/^[1-9]*[1-9][0-9]*$/g,
+            pattern:/^([1-9]\d*(\.\d*[1-9][0-9])?)|(0\.\d*[1-9][0-9])|(0\.\d*[1-9])$/g,
             message: '请输入大于等于0的数字',
             trigger: "blur"
           }

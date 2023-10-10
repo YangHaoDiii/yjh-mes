@@ -18,6 +18,14 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="订单客户" prop="saleOrderCustomerName">
+        <el-input
+          v-model="queryParams.params.saleOrderCustomerName"
+          placeholder="请输入订单客户名称"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="产品名" prop="materialName">
         <el-input
           v-model="queryParams.materialName"
@@ -354,7 +362,8 @@ export default {
         params:{
           processIds:null,
           equipmentIds:null,
-          saleOrderNumber:null
+          saleOrderNumber:null,
+          saleOrderCustomerName:null
         }
       },
       // 表单参数
