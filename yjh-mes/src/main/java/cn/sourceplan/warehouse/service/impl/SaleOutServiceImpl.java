@@ -1,6 +1,7 @@
 package cn.sourceplan.warehouse.service.impl;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -11,6 +12,8 @@ import cn.sourceplan.common.service.ISysCodeRuleService;
 import cn.sourceplan.common.utils.SqlCheckUtil;
 import cn.sourceplan.finance.domain.SaleOutAccountBill;
 import cn.sourceplan.finance.domain.SaleOutAccountEntry;
+import cn.sourceplan.finance.mapper.SaleOutAccountBillMapper;
+import cn.sourceplan.finance.mapper.SaleOutAccountEntryMapper;
 import cn.sourceplan.finance.service.ISaleOutAccountBillService;
 import cn.sourceplan.production.domain.WorkOrder;
 import cn.sourceplan.production.mapper.WorkOrderMapper;
@@ -21,6 +24,7 @@ import cn.sourceplan.sale.mapper.SalOrderEntryMapper;
 import cn.sourceplan.sale.mapper.SalOrderMapper;
 import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import org.omg.PortableInterceptor.ACTIVE;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
@@ -61,6 +65,11 @@ public class SaleOutServiceImpl implements ISaleOutService
     @Autowired
     private ISaleOutAccountBillService saleOutAccountBillService;
 
+    @Autowired
+    private SaleOutAccountBillMapper saleOutAccountBillMapper;
+
+    @Autowired
+    private SaleOutAccountEntryMapper saleOutAccountEntryMapper;
 
     /**
      * 查询销售出库单主表
@@ -151,15 +160,10 @@ public class SaleOutServiceImpl implements ISaleOutService
         List<SaleOutAccountEntry> list = new ArrayList<>();
         //表头标准总金额
         BigDecimal standardAmount = new BigDecimal(0.0);
-
-
+        //表头销售总金额
+        BigDecimal priceAmount = new BigDecimal(0.0);
         for (int i = 0; i < saleOutEntryList.size(); i++) {
             SaleOutEntry saleOutEntry = saleOutEntryList.get(i);
-            //获取订单子表
-            SalOrderEntry salOrderEntry = salOrderEntryMapper.selectById(saleOutEntry.getSaleOrderEntryId());
-            if(salOrderEntry==null){
-                continue;
-            }
             BigDecimal quantity = saleOutEntry.getQuantity();
             SaleOutAccountEntry saleOutAccountEntry = new SaleOutAccountEntry();
             saleOutAccountEntry.setMaterialId(saleOutEntry.getMaterialId());
@@ -169,45 +173,93 @@ public class SaleOutServiceImpl implements ISaleOutService
             saleOutAccountEntry.setMaterialUnitId(saleOutEntry.getMaterialUnitId());
             saleOutAccountEntry.setMaterialUnitName(saleOutEntry.getMaterialUnitName());
             saleOutAccountEntry.setQuantity(quantity);
+            //天润项目定制功能 begin
+                // 更新平方数
+                JSONObject extendField = JSONObject.parseObject(saleOutEntry.getExtendField());
+
+                if(StringUtils.isNotBlank(saleOutEntry.getSpecification())){
+                    if (extendField==null){
+                        extendField =new JSONObject();
+                    }
+                    // 数量 = 平方数长*宽*数量
+                    // 需要再乘以规格型号中的平方  1.25m*500m*6c
+                    String specification = saleOutEntry.getSpecification();
+                    // 取到第一个m  下标 4
+                    int indexA = specification.indexOf('m');
+                    // 取到1.25
+                    String numA = specification.substring(0,indexA);
+                    //取到  500m*6c
+                    int indexT=indexA+2;
+                    String strB = specification.substring(indexT);
+                    //取到 第二个m下标 3
+                    int indexB = strB.indexOf("m");
+                    //取到 500
+                    String numB =strB.substring(0,indexB);
+                    //长*宽获得每卷面积
+                    BigDecimal mul = NumberUtil.mul(Double.parseDouble(numA) * Double.parseDouble(numB), quantity);
+                    extendField.put("pingfang",mul);
+                    saleOutEntry.setExtendField(extendField.toJSONString());
+                    quantity= mul   ;
+                }
+            //end
             saleOutAccountEntry.setSort(i+1);
             saleOutAccountEntry.setRemark(saleOutEntry.getRemark());
             saleOutAccountEntry.setExtendField(saleOutEntry.getExtendField());
+            //获取订单子表
+            SalOrderEntry salOrderEntry = salOrderEntryMapper.selectById(saleOutEntry.getSaleOrderEntryId());
             //标准单价
-            BigDecimal price = salOrderEntry.getPrice();
-            saleOutAccountEntry.setStandardPrice(price);
+            BigDecimal standardPrice = new BigDecimal(0.0);
+            //销售单价
+            BigDecimal price = new BigDecimal(0.0);
+
+            //销售金额
+            BigDecimal totalPrice = new BigDecimal(0.0);
+            if(salOrderEntry==null){
+                //取销售出库里面的价格
+                standardPrice=saleOutEntry.getPrice()==null?new BigDecimal(0.0):saleOutEntry.getPrice();
+                price = saleOutEntry.getPrice()==null?new BigDecimal(0.0):saleOutEntry.getPrice();
+            }else{
+                //取销售订单里面的值
+                standardPrice=salOrderEntry.getPrice()==null?new BigDecimal(0.0):salOrderEntry.getPrice();
+                price = salOrderEntry.getTaxPrice()==null?new BigDecimal(0.0):salOrderEntry.getTaxPrice();
+            }
+
+            //标准单价
+            saleOutAccountEntry.setStandardPrice(standardPrice);
             //标准金额
-            BigDecimal standardAmountE = NumberUtil.mul(quantity, price);
+            BigDecimal standardAmountE = NumberUtil.mul(quantity, standardPrice);
             saleOutAccountEntry.setStandardAmount(standardAmountE);
             standardAmount=standardAmount.add(standardAmountE);
             //销售单价
-            BigDecimal taxPrice = saleOutEntry.getPrice();
-            saleOutAccountEntry.setSalePrice(taxPrice);
+            saleOutAccountEntry.setSalePrice(price);
             //销售金额
-            BigDecimal totalTaxPriceE = saleOutEntry.getAmount();
-            saleOutAccountEntry.setSaleAmount(totalTaxPriceE);
+            BigDecimal priceAmountE = NumberUtil.mul(quantity, price);
+            saleOutAccountEntry.setSaleAmount(priceAmountE);
+            priceAmount=priceAmount.add(priceAmountE);
             //折扣金额 = 销售金额 -标准金额
-            saleOutAccountEntry.setDiscountAmount(NumberUtil.sub(totalTaxPriceE,standardAmountE));
-            //折扣率
-            saleOutAccountEntry.setDiscountRate(salOrderEntry.getDiscount());
+            saleOutAccountEntry.setDiscountAmount(NumberUtil.sub(totalPrice,standardAmountE));
+            //折扣率 = 销售金额 / 标准金额
+            BigDecimal divide = new BigDecimal(0.0);
+            if(standardAmountE.compareTo(new BigDecimal(0.0))!=0){
+                divide = totalPrice.divide(standardAmountE, 2, RoundingMode.HALF_UP);
+            }
+            saleOutAccountEntry.setDiscountRate( NumberUtil.mul(NumberUtil.sub(divide, 1), 100).doubleValue());
             list.add(saleOutAccountEntry);
         }
-
         if(list.size()==0){
             return null;
         }
-
         //表头封装合计
-        BigDecimal totalAmount = saleOut.getTotalAmount();
         //标准金额
         saleOutAccountBill.setStandardAmount(standardAmount);
         //销售金额
-        saleOutAccountBill.setSaleAmount(totalAmount);
+        saleOutAccountBill.setSaleAmount(priceAmount);
         //折扣金额 = 销售金额 -标准金额
-        saleOutAccountBill.setDiscountAmount(NumberUtil.sub(totalAmount,standardAmount));
+        saleOutAccountBill.setDiscountAmount(NumberUtil.sub(priceAmount,standardAmount));
         //折扣率 = （（销售金额/标准金额）-1）*100
         BigDecimal div = new BigDecimal(0.0);
         if(standardAmount.compareTo(new BigDecimal(0.0))!=0){
-            div=NumberUtil.div(totalAmount, standardAmount);
+            div=NumberUtil.div(priceAmount, standardAmount);
         }
         BigDecimal discountRate = NumberUtil.mul(NumberUtil.sub(div, 1), 100);
         saleOutAccountBill.setDiscountRate(discountRate.doubleValue());
@@ -241,7 +293,17 @@ public class SaleOutServiceImpl implements ISaleOutService
     public int deleteSaleOutByIds(Long[] ids)
     {
         saleOutMapper.deleteSaleOutEntryByMainIds(ids);
-        return saleOutMapper.deleteSaleOutByIds(ids);
+        int i1 = saleOutMapper.deleteSaleOutByIds(ids);
+        //删除对应对账单
+        QueryWrapper<SaleOutAccountBill> qw = new QueryWrapper<>();
+        qw.in("sale_out_id",ids);
+        List<SaleOutAccountBill> saleOutAccountBills = saleOutAccountBillMapper.selectList(qw);
+        Long[] accIds = new Long[saleOutAccountBills.size()];
+        for (int i = 0; i < saleOutAccountBills.size(); i++) {
+            accIds[i]=saleOutAccountBills.get(i).getId();
+        }
+        saleOutAccountBillService.deleteSaleOutAccountBillByIds(accIds);
+        return i1;
     }
 
     /**

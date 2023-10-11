@@ -585,9 +585,6 @@ export default {
     },
     countPrice(value,row){
        row.amount = (row.quantity * row.price).toFixed(3);
-      //天润定制化功能 begin
-      //row.saleAmount = (row.extendFieldJson.pingfang * row.salePrice).toFixed(3);
-      //天润定制化功能 end
       this.counttotoalPrice();
     },
     //计算主表合计金额
