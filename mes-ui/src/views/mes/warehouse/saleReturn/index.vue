@@ -89,21 +89,36 @@
 
     <el-table v-loading="loading" :data="saleReturnList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="编号" align="center" prop="saleReturn.number" />
-      <el-table-column label="客户" align="center" prop="saleReturn.customerName" />
-      <el-table-column label="物料名称" align="center" prop="materialName" />
-      <el-table-column label="物料编号" align="center" prop="materialNumber" />
-      <el-table-column label="规格型号" align="center" prop="specification" />
-      <el-table-column label="单位" align="center" prop="materialUnitName" />
-      <el-table-column label="数量" align="center" prop="quantity" />
-      <el-table-column label="入库日期" align="center" prop="saleReturn.intoDate" width="180">
-        <template slot-scope="scope">
-          <span>{{ parseTime(scope.row.saleReturn.intoDate, '{y}-{m}-{d}') }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="仓库" align="center" prop="saleReturn.warehouseName" />
-      <el-table-column label="状态" align="center" prop="saleReturn.status" />
-      <el-table-column label="备注" align="center" prop="saleReturn.remark" />
+      <div v-for="(item,index) in entryFieldExtendList" >
+        <el-table-column :label="item.fieldName" align="center"  :width="item.width" show-overflow-tooltip='true' >
+          <template slot-scope="scope">
+            <!--  动态属性        -->
+            <span v-if="item.type==='date'">
+                  {{ parseTime(fieldFormat(scope.row,item), '{y}-{m}-{d}') }}
+            </span>
+            <span v-else-if="item.type.includes('dict:')">
+                  <dict-tag :options="dict.type[dictFormat(item)]" :value="fieldFormat(scope.row,item)"/>
+            </span>
+            <span v-else-if="item.type==='annex'">
+                   <el-link type="primary" @click="fileDownload(scope.row)">{{fieldFormat(scope.row,item)!=null?'下载':''}}</el-link>
+            </span>
+            <span v-else>{{fieldFormat(scope.row,item)}}</span>
+          </template>
+        </el-table-column>
+      </div>
+<!--      <el-table-column label="物料名称" align="center" prop="materialName" />-->
+<!--      <el-table-column label="物料编号" align="center" prop="materialNumber" />-->
+<!--      <el-table-column label="规格型号" align="center" prop="specification" />-->
+<!--      <el-table-column label="单位" align="center" prop="materialUnitName" />-->
+<!--      <el-table-column label="数量" align="center" prop="quantity" />-->
+<!--      <el-table-column label="入库日期" align="center" prop="saleReturn.intoDate" width="180">-->
+<!--        <template slot-scope="scope">-->
+<!--          <span>{{ parseTime(scope.row.saleReturn.intoDate, '{y}-{m}-{d}') }}</span>-->
+<!--        </template>-->
+<!--      </el-table-column>-->
+<!--      <el-table-column label="仓库" align="center" prop="saleReturn.warehouseName" />-->
+<!--      <el-table-column label="状态" align="center" prop="saleReturn.status" />-->
+<!--      <el-table-column label="备注" align="center" prop="saleReturn.remark" />-->
 
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
@@ -138,7 +153,8 @@
 
 <script>
 import { listSaleReturn, getSaleReturn, delSaleReturn, addSaleReturn, updateSaleReturn } from "@/api/mes/warehouse/saleReturn";
-
+import { listFieldExtend } from "@/api/mes/system/fieldExtend";
+import {dictFormat, fieldFormat} from "@/utils/jinzhong";
 export default {
   name: "SaleReturn",
   dicts: ['bill_status'],
@@ -168,9 +184,11 @@ export default {
         intoDate: null,
         status: null,
       },
+      entryFieldExtendList:{},
     };
   },
   created() {
+    this.getFieldExtendList();
     this.getList();
   },
   methods: {
@@ -230,6 +248,19 @@ export default {
       this.download('warehouse/saleReturn/export', {
         ...this.queryParams
       }, `saleReturn_${new Date().getTime()}.xlsx`)
+    },
+    getFieldExtendList(){
+      //获取销售订单子表扩展字段结构
+      listFieldExtend({pageSize: 99999,sourceBill:'saleReturnEntry'}).then(response => {
+        this.entryFieldExtendList = response.rows;
+        this.loading = false;
+      });
+    },
+    fieldFormat(row,item){
+      return fieldFormat(row,item);
+    },
+    dictFormat(item){
+      return dictFormat(item);
     }
   }
 };

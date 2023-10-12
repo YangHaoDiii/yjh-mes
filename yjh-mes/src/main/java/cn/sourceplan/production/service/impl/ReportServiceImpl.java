@@ -6,10 +6,13 @@ import java.util.List;
 import java.util.Map;
 
 import cn.hutool.core.date.DateUtil;
+import cn.sourceplan.production.domain.WorkOrder;
 import cn.sourceplan.production.domain.WorkOrderEntry;
 import cn.sourceplan.production.mapper.WorkOrderEntryMapper;
 import cn.sourceplan.production.mapper.WorkOrderMapper;
 import cn.sourceplan.quality.domain.ReportQuality;
+import cn.sourceplan.warehouse.domain.ProPick;
+import cn.sourceplan.warehouse.mapper.ProPickMapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import cn.sourceplan.barcode.mapper.MaterialSnMapper;
 import cn.sourceplan.common.core.domain.AjaxResult;
@@ -45,6 +48,8 @@ public class ReportServiceImpl implements IReportService
     @Autowired
     private WorkOrderEntryMapper workOrderEntryMapper;
 
+    @Autowired
+    private ProPickMapper proPickMapper;
 
     /**
      * 查询报工单
@@ -117,6 +122,35 @@ public class ReportServiceImpl implements IReportService
     @Override
     public int insertReport(Report report)
     {
+        Long workOrderEntryId = report.getWorkOrderEntryId();
+        WorkOrderEntry workOrderEntry = workOrderEntryMapper.selectById(workOrderEntryId);
+
+        //本道工序有领料任务，但未进行领料操作不允许报工
+        Integer processSort = workOrderEntry.getProcessSort();
+            QueryWrapper<WorkOrderEntry> woeQw = new QueryWrapper<>();
+        woeQw.eq("workorder_id",workOrderEntry.getWorkorderId())
+          .eq("process_sort",processSort)
+          .isNotNull("pick_material_id");
+        //查对应工单，
+        List<WorkOrderEntry> woeList = workOrderEntryMapper.selectList(woeQw);
+        Boolean isPcik = false;
+        if(woeList!=null&&woeList.size()>0){
+            //查对应领料单
+            for (int i = 0; i < woeList.size(); i++) {
+                WorkOrderEntry woe = woeList.get(i);
+                QueryWrapper<ProPick> ppQw = new QueryWrapper<>();
+                ppQw.eq("work_order_entry_id",woe.getId());
+                List<ProPick> proPicks = proPickMapper.selectList(ppQw);
+                if (proPicks==null||proPicks.size()==0){
+                    isPcik= true;
+                }
+            }
+        }
+        //没有领料
+        if(isPcik){
+            return 0;
+        }
+
         //如果编号为null,则自动为其生成编号
         if ( StringUtils.isBlank(report.getNumber()) ){
             SysCodeRule queryDomain  = new SysCodeRule();
@@ -139,8 +173,6 @@ public class ReportServiceImpl implements IReportService
         }
 
         //根据工单明细ID，查询所有报工单，数量之和大于等于工单明细中的数量，则将状态改为已完成
-        Long workOrderEntryId = report.getWorkOrderEntryId();
-        WorkOrderEntry workOrderEntry = workOrderEntryMapper.selectById(workOrderEntryId);
         BigDecimal planQ = workOrderEntry.getReportQuantity();
         QueryWrapper<Report> qw = new QueryWrapper<>();
         qw.eq("work_order_entry_id",workOrderEntryId);

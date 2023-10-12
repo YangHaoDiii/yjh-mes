@@ -452,7 +452,13 @@ export default {
         this.form.workOrderList[0].reportEntryList=reportEntryList;
         //将上一道工序的报工携带到本道的领料上
         getFrontProcessReport({salOrderEntryIds: ids,sort: this.processSort}).then(res =>{
-          this.form.workOrderList[0].pickEntryList=res.data;
+          let list = res.data;
+          for (let i = 0; i < list.length; i++) {
+            list[i].processId=this.process.id,
+            list[i].processName=this.process.name,
+            list[i].processSort=this.processSort
+          }
+          this.form.workOrderList[0].pickEntryList=list;
           this.onRowClick();
         })
 

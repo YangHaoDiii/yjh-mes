@@ -8,6 +8,7 @@ import cn.sourceplan.common.service.ISysCodeRuleService;
 import cn.sourceplan.warehouse.mapper.SaleReturnEntryMapper;
 import cn.sourceplan.warehouse.mapper.SaleReturnMapper;
 import cn.sourceplan.warehouse.service.ISaleReturnService;
+import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -144,6 +145,11 @@ public class SaleReturnServiceImpl implements ISaleReturnService
             List<SaleReturnEntry> list = new ArrayList<SaleReturnEntry>();
             for (SaleReturnEntry saleReturnEntry : saleReturnEntryList)
             {
+                JSONObject extendFieldJson = saleReturnEntry.getExtendFieldJson();
+                if(extendFieldJson==null){
+                    extendFieldJson=JSONObject.parseObject("{}");
+                }
+                saleReturnEntry.setExtendField(extendFieldJson.toJSONString());
                 saleReturnEntry.setMainId(id);
                 list.add(saleReturnEntry);
             }

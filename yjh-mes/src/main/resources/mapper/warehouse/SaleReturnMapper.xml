@@ -62,6 +62,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="updateBy"    column="sub_update_by"    />
         <result property="updateTime"    column="sub_update_time"    />
         <result property="remark"    column="sub_remark"    />
+        <result property="extendField"    column="sub_extend_field"    />
         <association property="saleReturn"
                      javaType="cn.sourceplan.warehouse.domain.SaleReturn" resultMap="SaleReturnResult">
         </association>
@@ -78,7 +79,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                b.warehouse_name as sub_warehouse_name, b.region_id as sub_region_id, b.region_number as sub_region_number,
                b.region_name as sub_region_name, b.area_id as sub_area_id, b.area_number as sub_area_number, b.area_name as sub_area_name,
                b.manufacture_date as sub_manufacture_date, b.create_by as sub_create_by, b.create_time as sub_create_time,
-               b.update_by as sub_update_by, b.update_time as sub_update_time, b.remark as sub_remark
+               b.update_by as sub_update_by, b.update_time as sub_update_time, b.remark as sub_remark,
+               b.extend_field as sub_extend_field
     </sql>
 
     <select id="selectSaleReturnList" parameterType="SaleReturn" resultMap="SaleReturnEntryResult">

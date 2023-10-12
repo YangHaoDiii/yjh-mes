@@ -103,59 +103,33 @@
       </el-row>
       <el-table :data="form.saleReturnEntryList"  @selection-change="handleSelectionChange" ref="entryTable">
         <el-table-column type="selection" width="50" align="center" />
-        <el-table-column label="序号" prop="sort" width="50"  >
-          <template slot-scope="scope">
-            <el-form-item label-width="0"  style="margin-bottom: 12px;">
-              <el-input v-model="scope.row.sort"  :disabled="true" />
-            </el-form-item>
-          </template>
-        </el-table-column>
-        <el-table-column label="产品名"  width="240" >
-          <template slot-scope="scope">
-            <el-form-item   :prop="'saleReturnEntryList.'+scope.$index+'.materialName'" :rules="rules.materialName" label-width="0"  style="margin-bottom: 12px;">
-              <el-input v-model="scope.row.materialName" placeholder="产品为必填项" >
-                <el-button slot="append" @click="handleSelectProduct(scope.row)" icon="el-icon-search"></el-button>
-              </el-input>
-            </el-form-item>
-          </template>
-        </el-table-column>
-        <el-table-column label="产品编号" prop="materialNumber" width="120">
-          <template slot-scope="scope">
-            <el-form-item label-width="0"  style="margin-bottom: 12px;">
-              <el-input v-model="scope.row.materialNumber" :disabled="true" />
-            </el-form-item>
-          </template>
-        </el-table-column>
-        <el-table-column label="规格型号" prop="materialSpecification" width="180">
-          <template slot-scope="scope">
-            <el-form-item label-width="0"  style="margin-bottom: 12px;">
-              <el-input v-model="scope.row.specification"  />
-            </el-form-item>
-          </template>
-        </el-table-column>
-        <el-table-column label="单位" prop="materialUnitName" width="70">
-          <template slot-scope="scope">
-            <el-form-item label-width="0"  style="margin-bottom: 12px;">
-              <el-input v-model="scope.row.materialUnitName" :disabled="true" />
-            </el-form-item>
-          </template>
-        </el-table-column>
-        <el-table-column label="数量"  width="120">
-          <template slot-scope="scope">
-            <el-form-item label-width="0"  style="margin-bottom: 12px;" :rules="rules.quantity"
-                          :prop="'saleReturnEntryList.'+scope.$index+'.quantity'">
-
-              <el-input v-model="scope.row.quantity"   />
-            </el-form-item>
-          </template>
-        </el-table-column>
-        <el-table-column label="备注" prop="remark" >
-          <template slot-scope="scope">
-            <el-form-item label-width="0"  style="margin-bottom: 12px;">
-              <el-input v-model="scope.row.remark"  />
-            </el-form-item>
-          </template>
-        </el-table-column>
+        <!--  动态属性        -->
+        <template v-for="(item,index) in entryFieldExtendList" >
+          <el-table-column :label="item.fieldName" align="center"  :width="item.width+48" show-overflow-tooltip='true' >
+            <template slot-scope="scope">
+              <el-form-item label-width="0"  style="margin-bottom: 12px;"
+                            :prop="'saleReturnEntryList.'+scope.$index+'.'+formPropFormat(item)"
+                            :rules="rules[item.field]"
+              >
+              <span v-if="item.type==='date'">
+                  <el-date-picker clearable v-model="scope.row[item.field]" type="date" value-format="yyyy-MM-dd" style="width: 140px"  />
+              </span>
+                <span v-else-if="item.type.includes('dict:')">
+                  <dict-tag :options="dict.type[dictFormat(item)]" :value="scope.row[item.field]"/>
+              </span>
+                <span v-else-if="item.field==='materialName'">
+                  <el-input v-model="scope.row.materialName" placeholder="产品为必填项" >
+                    <el-button slot="append" @click="handleSelectProduct(scope.row)" icon="el-icon-search" ></el-button>
+                  </el-input>
+              </span>
+                <span v-else>
+                  <el-input v-if="item.isSystem=='Y'" v-model="scope.row[item.field]"  />
+                  <el-input v-else v-model="scope.row.extendFieldJson[item.field]"  />
+              </span>
+              </el-form-item>
+            </template>
+          </el-table-column>
+        </template>
       </el-table>
     </el-form>
     <MaterialSelect ref="materialSelect" @onMaterialSelect="onMaterialSelect" > </MaterialSelect>
@@ -177,7 +151,7 @@ import { listCustomer, getCustomer, delCustomer, addCustomer, updateCustomer } f
 import { listFieldExtend } from "@/api/mes/system/fieldExtend";
 import { listSaleOrder, delSaleOrder } from "@/api/mes/sale/saleOrder";
 import { listSaleReturn, getSaleReturn, delSaleReturn, addSaleReturn, updateSaleReturn } from "@/api/mes/warehouse/saleReturn";
-
+import {fieldFormat, dictFormat, formPropFormat} from '@/utils/jinzhong';
 export default {
   name: 'form',
   components: { MaterialSelect },
@@ -267,8 +241,14 @@ export default {
     },
     getFieldExtendList(){
       //获取销售订单子表扩展字段结构
-      listFieldExtend({pageSize: 99999,sourceBill:'saleOutEntry'}).then(response => {
-        this.entryFieldExtendList = response.rows;
+      listFieldExtend({pageSize: 99999,sourceBill:'saleReturnEntry'}).then(response => {
+        let list =response.rows;
+        this.entryFieldExtendList  = list.filter(function(fieldExtend) {
+          //过滤掉主表的字段
+          let field = fieldExtend.field;
+          let arr = field.split(".");
+          return arr.length==1;
+        })
         this.loading = false;
       });
     },
@@ -334,9 +314,12 @@ export default {
       obj.remark = "";
       obj.extendFieldJson = {};
       for (let i = 0; i < this.entryFieldExtendList.length; i++) {
-        var field =this.entryFieldExtendList[i].field;
-        obj.extendFieldJson[field]='';
+        if(this.entryFieldExtendList[i].isSystem!=='Y'){
+          var field =this.entryFieldExtendList[i].field;
+          obj.extendFieldJson[field]='';
+        }
       }
+      console.log("obj.extendFieldJson===>",obj.extendFieldJson)
       this.form.saleReturnEntryList.push(obj);
       this.$refs.entryTable.sort("sort","ascending")
     },
@@ -383,7 +366,6 @@ export default {
         //     return ;
         //   }
         // }
-        console.log("obj==========>",obj)
         let row = this.currentRow;
         row.materialId = obj.id;
         row.materialName = obj.name;
@@ -483,7 +465,6 @@ export default {
       this.form.warehouseNumber=warehouse[0].number;
       this.form.warehouseName=warehouse[0].name;
 
-      console.log("warehouse======>",warehouse)
     },
     getCustomerList(){
       listCustomer({pageSize:99999,status:'0'}).then(response => {
@@ -497,6 +478,19 @@ export default {
         this.unitList = response.rows;
       });
     },
+    keeperChange(value){
+      let opt= {};
+      opt= this.userList.find((item)=>{
+        return item.userId === value;
+      });
+      this.form.keeperName =opt.nickName;
+    },
+    fieldFormat(row,item){
+      return fieldFormat(row,item);
+    },
+    formPropFormat(item){
+      return formPropFormat(item);
+    }
 
   }
 }

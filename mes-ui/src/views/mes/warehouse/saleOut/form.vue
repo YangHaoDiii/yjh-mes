@@ -303,7 +303,6 @@ export default {
           let arr = field.split(".");
           return arr.length==1;
         })
-        console.log("this.entryFieldExtendList====>",this.entryFieldExtendList)
         this.loading = false;
       });
     },
@@ -369,9 +368,12 @@ export default {
       obj.remark = "";
       obj.extendFieldJson = {};
       for (let i = 0; i < this.entryFieldExtendList.length; i++) {
-        var field =this.entryFieldExtendList[i].field;
-        obj.extendFieldJson[field]='';
+        if(this.entryFieldExtendList[i].isSystem!=='Y') {
+          var field = this.entryFieldExtendList[i].field;
+          obj.extendFieldJson[field] = '';
+        }
       }
+      console.log("obj.extendFieldJson===>",obj.extendFieldJson)
       this.form.saleOutEntryList.push(obj);
       this.$refs.entryTable.sort("sort","ascending")
     },

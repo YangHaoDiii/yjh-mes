@@ -141,7 +141,7 @@
     />
 
     <!-- 添加或修改库存盘点对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="1300px" append-to-body :close-on-click-modal="false">
+    <el-dialog :title="title" :visible.sync="open" width="1300px"  append-to-body :close-on-click-modal="false">
       <el-form ref="form" :model="form" :rules="rules" label-width="110px">
         <el-row>
           <el-col :span="6">
@@ -249,15 +249,15 @@
           </el-col>
         </el-row>
         <el-table :data="takeInventoryEntryList"  @selection-change="handleTakeInventoryEntrySelectionChange" ref="takeInventoryEntry"
-                  class="tableBox">
+                  class="tableBox"  height="500">
           <el-table-column type="selection" width="50" align="center" />
-<!--          <el-table-column label="序号" prop="sort" width="50">-->
-<!--            <template slot-scope="scope">-->
-<!--              <el-form-item label-width="0"  style="margin-bottom: 12px;">-->
-<!--                <el-input v-model="scope.row.sort"  :disabled="true" />-->
-<!--              </el-form-item>-->
-<!--            </template>-->
-<!--          </el-table-column>-->
+          <el-table-column label="序号" prop="sort" width="50" >
+            <template slot-scope="scope">
+              <el-form-item label-width="0"  style="margin-bottom: 12px;">
+                <el-input v-model="scope.row.sort"  :disabled="true" />
+              </el-form-item>
+            </template>
+          </el-table-column>
           <el-table-column label="产品名"  width="240" prop="materialName">
             <template slot-scope="scope">
               <el-form-item    :rules="rules.materialName" label-width="0"  style="margin-bottom: 12px;">
@@ -267,7 +267,7 @@
               </el-form-item>
             </template>
           </el-table-column>
-          <el-table-column label="产品编号" prop="materialNumber" width="120">
+          <el-table-column label="产品编号" prop="materialNumber" width="120" >
             <template slot-scope="scope">
               <el-form-item label-width="0"  style="margin-bottom: 12px;">
                 <el-input v-model="scope.row.materialNumber" :disabled="true" />

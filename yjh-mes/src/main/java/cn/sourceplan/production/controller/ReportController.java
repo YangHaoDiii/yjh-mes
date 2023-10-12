@@ -91,6 +91,9 @@ public class ReportController extends BaseController
     {
         Report report = reportList.get(0);
         int i = reportService.insertReport(report);
+        if(i==0){
+            return AjaxResult.error("请检查是否领料");
+        }
         return toAjax(i);
     }
 

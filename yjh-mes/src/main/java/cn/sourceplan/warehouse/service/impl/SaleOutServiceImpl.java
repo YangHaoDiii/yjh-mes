@@ -298,11 +298,14 @@ public class SaleOutServiceImpl implements ISaleOutService
         QueryWrapper<SaleOutAccountBill> qw = new QueryWrapper<>();
         qw.in("sale_out_id",ids);
         List<SaleOutAccountBill> saleOutAccountBills = saleOutAccountBillMapper.selectList(qw);
-        Long[] accIds = new Long[saleOutAccountBills.size()];
-        for (int i = 0; i < saleOutAccountBills.size(); i++) {
-            accIds[i]=saleOutAccountBills.get(i).getId();
+        if(saleOutAccountBills!=null&&saleOutAccountBills.size()>0){
+            Long[] accIds = new Long[saleOutAccountBills.size()];
+            for (int i = 0; i < saleOutAccountBills.size(); i++) {
+                accIds[i]=saleOutAccountBills.get(i).getId();
+            }
+            saleOutAccountBillService.deleteSaleOutAccountBillByIds(accIds);
         }
-        saleOutAccountBillService.deleteSaleOutAccountBillByIds(accIds);
+
         return i1;
     }
 
