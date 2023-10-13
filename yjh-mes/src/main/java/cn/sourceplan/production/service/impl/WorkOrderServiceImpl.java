@@ -635,11 +635,11 @@ public class WorkOrderServiceImpl implements IWorkOrderService
         //查出库存
         RealTimeInventory queryRti = new RealTimeInventory();
         queryRti.setMaterialId(materialId);
-        List<RealTimeInventory> rtiList = realTimeInventoryMapper.selectRealTimeInventoryList(queryRti);
+        List<JSONObject> rtiList = realTimeInventoryMapper.selectRealTimeInventoryList(queryRti);
         BigDecimal rti = new BigDecimal("0.0");
         for (int i = 0; i < rtiList.size(); i++) {
-            RealTimeInventory realTimeInventory = rtiList.get(i);
-            rti=rti.add(realTimeInventory.getQuantity());
+            JSONObject realTimeInventory = rtiList.get(i);
+            rti=rti.add(new BigDecimal(realTimeInventory.getFloat("quantity")) );
         }
         wo.setInventory(rti.doubleValue());
         //取得生产工单明细所需要的字段

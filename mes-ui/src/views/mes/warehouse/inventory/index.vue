@@ -51,8 +51,20 @@
       <el-table-column label="物料" align="center" prop="materialName" />
       <el-table-column label="物料编号" align="center" prop="materialNumber" />
       <el-table-column label="规格型号" align="center" prop="specification" />
+      <!--  天润项目定制功能Begin    -->
+      <el-table-column label="粘度" align="center" prop="customFieldA" />
+      <!--  天润项目定制功能End  -->
       <el-table-column label="单位" align="center" prop="materialUnitName" />
       <el-table-column label="数量" align="center" prop="quantity" />
+
+      <!--  动态属性        -->
+<!--      <div v-for="(item,index) in entryFieldExtendList" >-->
+<!--        <el-table-column :label="item.fieldName" align="center"  :width="item.width" show-overflow-tooltip='true' >-->
+<!--          <template slot-scope="scope">-->
+<!--            <span >{{fieldFormat(scope.row,item)}}</span>-->
+<!--          </template>-->
+<!--        </el-table-column>-->
+<!--      </div>-->
     </el-table>
 
     <pagination
@@ -69,7 +81,8 @@
 <script>
 import { listInventory } from "@/api/mes/warehouse/inventory";
 import { listWarehouse } from '@/api/mes/warehouse/warehouse'
-
+import { listFieldExtend } from "@/api/mes/system/fieldExtend";
+import {dictFormat, fieldFormat} from "@/utils/jinzhong";
 export default {
   name: "Inventory",
   data() {
@@ -106,10 +119,14 @@ export default {
       rules: {
       },
       warehouseList:[],
+      entryFieldExtendList:{},
     };
   },
   created() {
+    this.getFieldExtendList();
     this.getWarehouseList();
+  },
+  mounted(){
     this.getList();
   },
   methods: {
@@ -170,6 +187,7 @@ export default {
           return;
         }
         const values = data.map(item => Number(item[column.property]));
+        console.log("values===>",values)
         if (!values.every(value => isNaN(value))) {
           sums[index] = values.reduce((prev, curr) => {
             const value = Number(curr);
@@ -190,7 +208,17 @@ export default {
       this.download('warehouse/inventory/export', {
         ...this.queryParams
       }, `即时库存${new Date().getTime()}.xlsx`)
-    }
+    },
+    fieldFormat(row,item){
+      return fieldFormat(row,item);
+    },
+    getFieldExtendList(){
+      //获取销售订单子表扩展字段结构
+      listFieldExtend({pageSize: 99999,sourceBill:'realTimeInventory'}).then(response => {
+        this.entryFieldExtendList = response.rows;
+        this.loading = false;
+      });
+    },
   }
 };
 </script>

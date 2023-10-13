@@ -4,7 +4,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.sourceplan.warehouse.mapper.RealTimeInventoryMapper">
 
-    <resultMap type="RealTimeInventory" id="RealTimeInventoryResult">
+    <resultMap type="com.alibaba.fastjson2.JSONObject" id="RealTimeInventoryResult">
         <result property="quantity"    column="aa"    />
         <result property="warehouseId"    column="warehouse_id"    />
         <result property="warehouseName"    column="warehouse_name"    />
@@ -13,6 +13,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="specification"    column="specification"    />
         <result property="materialName"    column="material_name"    />
         <result property="materialUnitName"    column="material_unit_name"    />
+        <result property="customFieldA"    column="custom_field_a"    />
     </resultMap>
 
     <sql id="selectRealTimeInventoryVo">
@@ -25,6 +26,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                 `intoG`.specification,
                 `intoG`.material_name,
                 `intoG`.material_unit_name
+                <!--  定制化查询Begin -->
+                    ,`intoG`.custom_field_a
+                <!-- 定制化查询End -->
         FROM
             (
                 SELECT
@@ -38,6 +42,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                     `into`.specification,
                     `into`.material_name,
                     `into`.material_unit_name
+                    <!--  定制化查询Begin -->
+                        ,`into`.custom_field_a
+                    <!-- 定制化查询End -->
                 FROM
                     (
                         SELECT
@@ -53,9 +60,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                                     b.specification,
                                     b.quantity,
                                     b.material_unit_name
+                                <!--  定制化查询Begin -->
+                                    ,'' as custom_field_a
+                                <!-- 定制化查询End -->
                                 FROM
                                     wm_procure_into_entry b
-                                        LEFT JOIN wm_procure_into a ON a.id = b.main_id
+                                    LEFT JOIN wm_procure_into a ON a.id = b.main_id
                             ) pinto
                         UNION ALL
                         SELECT
@@ -71,6 +81,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                                     b.specification,
                                     b.quantity,
                                     b.material_unit_name
+                                    <!--  定制化查询Begin -->
+                                        ,JSON_UNQUOTE(JSON_EXTRACT(JSON_UNQUOTE(JSON_EXTRACT(extend_field, '$')), '$.viscosity')) AS  custom_field_a
+                                    <!-- 定制化查询End -->
                                 FROM
                                     wm_sale_return_entry b
                                         LEFT JOIN wm_sale_return a ON a.id = b.main_id
@@ -89,6 +102,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                                     b.specification,
                                     b.quantity,
                                     b.material_unit_name
+                                    <!--  定制化查询Begin -->
+                                        ,JSON_UNQUOTE(JSON_EXTRACT(JSON_UNQUOTE(JSON_EXTRACT(extend_field, '$')), '$.viscosity')) AS  custom_field_a
+                                    <!-- 定制化查询End -->
                                 FROM
                                     wm_manufacture_into_entry b
                                         LEFT JOIN wm_manufacture_into a ON a.id = b.main_id
@@ -107,6 +123,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                                     b.specification,
                                     b.take_quantity AS quantity,
                                     b.material_unit_name
+                                    <!--  定制化查询Begin -->
+                                        ,'' as custom_field_a
+                                    <!-- 定制化查询End -->
                                 FROM
                                     wm_take_inventory_entry b
                                         LEFT JOIN wm_take_inventory a ON a.id = b.main_id
@@ -127,6 +146,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                                     b.specification,
                                     b.quantity,
                                     b.material_unit_name
+                                    <!--  定制化查询Begin -->
+                                        ,'' as custom_field_a
+                                    <!-- 定制化查询End -->
                                 FROM
                                     wm_profit_loss_record_entry b
                                         LEFT JOIN wm_profit_loss_record a ON a.id = b.main_id
@@ -141,7 +163,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                     `into`.material_number,
                     `into`.specification,
                     `into`.material_name,
-                    `into`.material_unit_name
+                    `into`.material_unit_name,
+                    `into`.custom_field_a
             ) `intoG`
                 LEFT JOIN (
                 SELECT
@@ -166,6 +189,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                                             b.specification,
                                             b.quantity,
                                             b.material_unit_name
+                                            <!--  定制化查询Begin -->
+                                                ,'' as custom_field_a
+                                            <!-- 定制化查询End -->
                                         FROM
                                             wm_production_pick_entry b
                                             LEFT JOIN wm_production_pick a ON a.id = b.main_id
@@ -185,6 +211,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                                             b.specification,
                                             b.quantity,
                                             b.material_unit_name
+                                            <!--  定制化查询Begin -->
+                                            ,JSON_UNQUOTE(JSON_EXTRACT(JSON_UNQUOTE(JSON_EXTRACT(extend_field, '$')), '$.viscosity')) AS  custom_field_a
+                                            <!-- 定制化查询End -->
                                         FROM
                                             wm_sale_out_entry b
                                                 LEFT JOIN wm_sale_out a ON a.id = b.main_id
@@ -203,6 +232,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                                             b.specification,
                                             b.quantity,
                                             b.material_unit_name
+                                            <!--  定制化查询Begin -->
+                                                ,'' as custom_field_a
+                                            <!-- 定制化查询End -->
                                         FROM
                                             wm_profit_loss_record_entry b
                                                 LEFT JOIN wm_profit_loss_record a ON a.id = b.main_id
@@ -223,6 +255,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                                             b.specification,
                                             b.quantity,
                                             b.material_unit_name
+                                            <!--  定制化查询Begin -->
+                                                ,'' as custom_field_a
+                                            <!-- 定制化查询End -->
                                         FROM
                                             wm_other_out_entry b
                                                 LEFT JOIN wm_other_out a ON a.id = b.main_id
@@ -235,7 +270,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                             `out`.material_number,
                             `out`.specification,
                             `out`.material_name,
-                            `out`.material_unit_name
+                            `out`.material_unit_name,
+                            `out`.custom_field_a
                     ) `outG`
             ) `outGG` ON `outGG`.material_id = `intoG`.material_id
                 AND `outGG`.warehouse_id = `intoG`.warehouse_id

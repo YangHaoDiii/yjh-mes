@@ -3,6 +3,7 @@ package cn.sourceplan.warehouse.service;
 import java.util.List;
 
 import cn.sourceplan.warehouse.domain.RealTimeInventory;
+import com.alibaba.fastjson2.JSONObject;
 
 /**
  * 即时库存Service接口
@@ -20,7 +21,7 @@ public interface IRealTimeInventoryService
      * @param realTimeInventory 即时库存
      * @return 即时库存集合
      */
-    public List<RealTimeInventory> selectRealTimeInventoryList(RealTimeInventory realTimeInventory);
+    public List<JSONObject> selectRealTimeInventoryList(RealTimeInventory realTimeInventory);
 
 
     /**

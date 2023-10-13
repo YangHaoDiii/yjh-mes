@@ -2,6 +2,7 @@ package cn.sourceplan.warehouse.mapper;
 
 import java.util.List;
 import cn.sourceplan.warehouse.domain.RealTimeInventory;
+import com.alibaba.fastjson2.JSONObject;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -21,7 +22,7 @@ public interface RealTimeInventoryMapper
      * @param realTimeInventory 即时库存
      * @return 即时库存集合
      */
-    List<RealTimeInventory> selectRealTimeInventoryList(RealTimeInventory realTimeInventory);
+    List<JSONObject> selectRealTimeInventoryList(RealTimeInventory realTimeInventory);
 
 
     /**

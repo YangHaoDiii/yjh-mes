@@ -5,6 +5,7 @@ import java.util.List;
 import cn.sourceplan.warehouse.domain.RealTimeInventory;
 import cn.sourceplan.warehouse.mapper.RealTimeInventoryMapper;
 import cn.sourceplan.warehouse.service.IRealTimeInventoryService;
+import com.alibaba.fastjson2.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -29,9 +30,9 @@ public class RealTimeInventoryServiceImpl implements IRealTimeInventoryService
      * @return 即时库存
      */
     @Override
-    public List<RealTimeInventory> selectRealTimeInventoryList(RealTimeInventory realTimeInventory)
+    public List<JSONObject> selectRealTimeInventoryList(RealTimeInventory realTimeInventory)
     {
-        List<RealTimeInventory> realTimeInventories = realTimeInventoryMapper.selectRealTimeInventoryList(realTimeInventory);
+        List<JSONObject> realTimeInventories = realTimeInventoryMapper.selectRealTimeInventoryList(realTimeInventory);
 
         return realTimeInventories;
     }

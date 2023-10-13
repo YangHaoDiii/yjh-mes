@@ -1,10 +1,14 @@
 package cn.sourceplan.warehouse.controller;
 
+import java.io.IOException;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
+import cn.sourceplan.common.utils.FieldExtendUtil;
 import cn.sourceplan.warehouse.domain.RealTimeInventory;
 import cn.sourceplan.warehouse.service.IRealTimeInventoryService;
+import com.alibaba.fastjson2.JSONArray;
+import com.alibaba.fastjson2.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -36,7 +40,7 @@ public class RealTimeInventoryController extends BaseController
     public TableDataInfo list(RealTimeInventory realTimeInventory)
     {
         startPage();
-        List<RealTimeInventory> list = realTimeInventoryService.selectRealTimeInventoryList(realTimeInventory);
+        List<JSONObject> list = realTimeInventoryService.selectRealTimeInventoryList(realTimeInventory);
         return getDataTable(list);
     }
 
@@ -64,9 +68,13 @@ public class RealTimeInventoryController extends BaseController
     @PostMapping("/export")
     public void export(HttpServletResponse response, RealTimeInventory realTimeInventory)
     {
-        List<RealTimeInventory> list = realTimeInventoryService.selectRealTimeInventoryList(realTimeInventory);
-        ExcelUtil<RealTimeInventory> util = new ExcelUtil<RealTimeInventory>(RealTimeInventory.class);
-        util.exportExcel(response, list, "即时库存数据");
+        List<JSONObject> list = realTimeInventoryService.selectRealTimeInventoryList(realTimeInventory);
+        JSONArray jsonArray = new JSONArray(list);
+        try {
+            FieldExtendUtil.exportExcelByJson("realTimeInventory",jsonArray,response);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
 

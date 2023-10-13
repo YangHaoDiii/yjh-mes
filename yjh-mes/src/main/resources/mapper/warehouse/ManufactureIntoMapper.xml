@@ -82,6 +82,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="updateBy"    column="sub_update_by"    />
         <result property="updateTime"    column="sub_update_time"    />
         <result property="sort"    column="sort"    />
+        <result property="extendField"    column="sub_extend_field"    />
         <association property="manufactureInto"
                      javaType="cn.sourceplan.warehouse.domain.ManufactureInto" resultMap="ManufactureIntoResult">
         </association>
@@ -95,7 +96,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                a.deliverer_id,a.deliverer_name,a.work_order_entry_id,
                b.sort,b.id as sub_id, b.main_id as sub_main_id, b.material_id as sub_material_id, b.material_number as sub_material_number,
                b.material_name as sub_material_name, b.specification as sub_specification, b.material_unit_id as sub_material_unit_id, b.material_unit_name as sub_material_unit_name, b.quantity as sub_quantity,
-               b.batch_number as sub_batch_number, b.warehouse_id as sub_warehouse_id, b.warehouse_number as sub_warehouse_number, b.warehouse_name as sub_warehouse_name, b.region_id as sub_region_id, b.region_number as sub_region_number, b.region_name as sub_region_name, b.area_id as sub_area_id, b.area_number as sub_area_number, b.area_name as sub_area_name, b.manufacture_date as sub_manufacture_date, b.create_by as sub_create_by, b.create_time as sub_create_time, b.update_by as sub_update_by, b.update_time as sub_update_time
+               b.batch_number as sub_batch_number, b.warehouse_id as sub_warehouse_id, b.warehouse_number as sub_warehouse_number, b.warehouse_name as sub_warehouse_name,
+               b.region_id as sub_region_id, b.region_number as sub_region_number, b.region_name as sub_region_name, b.area_id as sub_area_id, b.area_number as sub_area_number,
+               b.area_name as sub_area_name, b.manufacture_date as sub_manufacture_date, b.create_by as sub_create_by, b.create_time as sub_create_time, b.update_by as sub_update_by,
+               b.update_time as sub_update_time,b.extend_field as sub_extend_field
     </sql>
 
     <!--根据子表或主表过滤条件查所有主子表信息-->

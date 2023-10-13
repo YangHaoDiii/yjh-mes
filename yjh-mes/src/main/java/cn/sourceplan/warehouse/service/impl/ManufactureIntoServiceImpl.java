@@ -12,6 +12,7 @@ import cn.sourceplan.warehouse.domain.ManufactureIntoEntry;
 import cn.sourceplan.warehouse.mapper.ManufactureIntoEntryMapper;
 import cn.sourceplan.warehouse.mapper.ManufactureIntoMapper;
 import cn.sourceplan.warehouse.service.IManufactureIntoService;
+import com.alibaba.fastjson2.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
@@ -157,6 +158,11 @@ public class ManufactureIntoServiceImpl implements IManufactureIntoService
             List<ManufactureIntoEntry> list = new ArrayList<ManufactureIntoEntry>();
             for (ManufactureIntoEntry manufactureIntoEntry : manufactureIntoEntryList)
             {
+                JSONObject extendFieldJson = manufactureIntoEntry.getExtendFieldJson();
+                if(extendFieldJson==null){
+                    extendFieldJson=JSONObject.parseObject("{}");
+                }
+                manufactureIntoEntry.setExtendField(extendFieldJson.toJSONString());
                 manufactureIntoEntry.setMainId(id);
                 list.add(manufactureIntoEntry);
             }

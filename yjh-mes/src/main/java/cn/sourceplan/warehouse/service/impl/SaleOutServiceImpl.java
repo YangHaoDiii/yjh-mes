@@ -181,27 +181,32 @@ public class SaleOutServiceImpl implements ISaleOutService
                     if (extendField==null){
                         extendField =new JSONObject();
                     }
-                    // 数量 = 平方数长*宽*数量
-                    // 需要再乘以规格型号中的平方  1.25m*500m*6c
-                    String specification = saleOutEntry.getSpecification();
-                    // 取到第一个m  下标 4
-                    int indexA = specification.indexOf('m');
-                    // 取到1.25
-                    String numA = specification.substring(0,indexA);
-                    //取到  500m*6c
-                    int indexT=indexA+2;
-                    String strB = specification.substring(indexT);
-                    //取到 第二个m下标 3
-                    int indexB = strB.indexOf("m");
-                    //取到 500
-                    String numB =strB.substring(0,indexB);
-                    //长*宽获得每卷面积
-                    BigDecimal mul = NumberUtil.mul(Double.parseDouble(numA) * Double.parseDouble(numB), quantity);
-                    extendField.put("pingfang",mul);
-                    saleOutEntry.setExtendField(extendField.toJSONString());
-                    quantity= mul   ;
+                    try {
+                        // 数量 = 平方数长*宽*数量
+                        // 需要再乘以规格型号中的平方  1.25m*500m*6c
+                        String specification = saleOutEntry.getSpecification();
+                        // 取到第一个m  下标 4
+                        int indexA = specification.indexOf('m');
+                        // 取到1.25
+                        String numA = specification.substring(0,indexA);
+                        //取到  500m*6c
+                        int indexT=indexA+2;
+                        String strB = specification.substring(indexT);
+                        //取到 第二个m下标 3
+                        int indexB = strB.indexOf("m");
+                        //取到 500
+                        String numB =strB.substring(0,indexB);
+                        //长*宽获得每卷面积
+                        BigDecimal mul = NumberUtil.mul(Double.parseDouble(numA) * Double.parseDouble(numB), quantity);
+                        extendField.put("pingfang",mul);
+                        saleOutEntry.setExtendField(extendField.toJSONString());
+                        quantity= mul   ;
+                    }
+                        catch (java.lang.StringIndexOutOfBoundsException e){
+                        extendField.put("pingfang",0);
+                    }
                 }
-            //end
+            //天润项目定制功能 end
             saleOutAccountEntry.setSort(i+1);
             saleOutAccountEntry.setRemark(saleOutEntry.getRemark());
             saleOutAccountEntry.setExtendField(saleOutEntry.getExtendField());
