@@ -98,8 +98,15 @@ public class ProPickServiceImpl implements IProPickService
         if(workOrderEntryId==null){
             //未经过生产领料的单子需要审核
             proPick.setStatus("B");
-
         }
+        //天润项目定制化功能begin
+            //所有半成品区域的领料，都免审核
+        if(proPick.getWarehouseName().contains("半成品")){
+            proPick.setStatus("A");
+        }
+        //天润项目定制化功能bend
+
+
         int rows = proPickMapper.insert(proPick);
         //更新SN码追溯表中的内容
         String snArray = proPick.getSnArray();

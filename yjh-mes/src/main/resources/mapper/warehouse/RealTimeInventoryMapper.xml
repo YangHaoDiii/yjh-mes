@@ -27,7 +27,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                 `intoG`.material_name,
                 `intoG`.material_unit_name
                 <!--  定制化查询Begin -->
-                    ,`intoG`.custom_field_a
+                    ,`intoG`.custom_field_a,
+                    SUBSTRING_INDEX(SUBSTRING_INDEX(`intoG`.specification, 'c', 1),'*',-1) AS custom_sort
                 <!-- 定制化查询End -->
         FROM
             (
@@ -289,6 +290,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="specification != null  and specification != ''"> and `intoG`.specification like concat('%', #{specification},'%') </if>
         </where>
         order by warehouse_id asc,material_number asc
+        <!--  定制化排序Begin -->
+            ,custom_sort asc
+        <!--  定制化排序Begin -->
     </select>
 
 
