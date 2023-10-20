@@ -91,7 +91,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="shipLocation != null  and shipLocation != ''"> and ship_location like concat('%', #{shipLocation}, '%')</if>
             <if test="params.specification != null  and params.specification != ''"> and b.specification like concat('%', #{params.specification}, '%')</if>
         </where>
-        order by a.sale_out_number desc
+        order by a.out_time desc,a.sale_out_number asc
     </select>
 
     <select id="selectSaleOutAccountBillById" parameterType="Long" resultMap="SaleOutAccountBillSaleOutAccountEntryResult">
