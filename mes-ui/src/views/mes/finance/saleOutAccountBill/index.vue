@@ -627,23 +627,27 @@ export default {
     countPrice(value,row){
       //row.saleAmount = (row.quantity * row.salePrice).toFixed(3);
       //天润定制化功能 begin
-      //更新平方数
-      // 需要再乘以规格型号中的平方  1.25m*500m*6c
-      let str = row.specification;
-      // 取到第一个m  下标 4
-      let indexA = str.indexOf('m');
-      // 取到1.25
-      let numA = str.substr(0,indexA)
-      //取到  500m*6c
-      let strB = str.substr(indexA+2);
-      //取到 第二个m下标 3
-      let indexB = strB.indexOf("m");
-      //取到 500
-      let numB =strB.substr(0,indexB);
-      //长*宽获得每卷面积
-      let pingfang = numA*numB*row.quantity;
-      row.extendFieldJson.pingfang =  pingfang
-      row.saleAmount = (pingfang * row.salePrice).toFixed(3);
+        //更新平方数
+        if(row.materialUnitName==='卷'){
+          // 需要再乘以规格型号中的平方  1.25m*500m*6c
+          let str = row.specification;
+          // 取到第一个m  下标 4
+          let indexA = str.indexOf('m');
+          // 取到1.25
+          let numA = str.substr(0,indexA)
+          //取到  500m*6c
+          let strB = str.substr(indexA+2);
+          //取到 第二个m下标 3
+          let indexB = strB.indexOf("m");
+          //取到 500
+          let numB =strB.substr(0,indexB);
+          //长*宽获得每卷面积
+          let pingfang = numA*numB*row.quantity;
+          row.extendFieldJson.pingfang =  pingfang
+          row.saleAmount = (pingfang * row.salePrice).toFixed(3);
+        }else{
+          row.saleAmount = (row.quantity * row.salePrice).toFixed(3);
+        }
       //天润定制化功能 end
       this.counttotoalPrice();
     },

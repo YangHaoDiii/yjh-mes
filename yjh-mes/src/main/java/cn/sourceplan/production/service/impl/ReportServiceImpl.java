@@ -33,8 +33,7 @@ import cn.sourceplan.production.service.IReportService;
  * @date 2023-02-15
  */
 @Service
-public class ReportServiceImpl implements IReportService
-{
+public class ReportServiceImpl implements IReportService {
     @Autowired
     private ReportMapper reportMapper;
     @Autowired
@@ -58,8 +57,7 @@ public class ReportServiceImpl implements IReportService
      * @return 报工单
      */
     @Override
-    public Report selectReportById(Long id)
-    {
+    public Report selectReportById(Long id) {
         return reportMapper.selectById(id);
     }
 
@@ -70,43 +68,42 @@ public class ReportServiceImpl implements IReportService
      * @return 报工单
      */
     @Override
-    public List<Report> selectReportList(Report report)
-    {
+    public List<Report> selectReportList(Report report) {
         Map<String, Object> params = report.getParams();
-        QueryWrapper<Report> qw =new QueryWrapper<>();
+        QueryWrapper<Report> qw = new QueryWrapper<>();
         //封装过滤条件
-        if(StringUtils.isNotBlank(report.getNumber() )){
-            qw.like("number",report.getNumber());
+        if (StringUtils.isNotBlank(report.getNumber())) {
+            qw.like("number", report.getNumber());
         }
-        if(StringUtils.isNotBlank(report.getProcessName() )){
-            qw.like("process_name",report.getProcessName());
+        if (StringUtils.isNotBlank(report.getProcessName())) {
+            qw.like("process_name", report.getProcessName());
         }
-        if(StringUtils.isNotBlank(report.getWorkOrderNumber() )){
-            qw.like("workOrderNumber",report.getWorkOrderNumber());
+        if (StringUtils.isNotBlank(report.getWorkOrderNumber())) {
+            qw.like("workOrderNumber", report.getWorkOrderNumber());
         }
-        if(StringUtils.isNotBlank( report.getWorkOrderName())){
-            qw.like("workOrderName",report.getWorkOrderName());
+        if (StringUtils.isNotBlank(report.getWorkOrderName())) {
+            qw.like("workOrderName", report.getWorkOrderName());
         }
-        if(StringUtils.isNotBlank(report.getMaterialName() )){
-            qw.like("materialName",report.getMaterialName());
+        if (StringUtils.isNotBlank(report.getMaterialName())) {
+            qw.like("materialName", report.getMaterialName());
         }
-        if(StringUtils.isNotBlank(report.getReportUserName() )){
-            qw.like("report_user_name",report.getReportUserName());
+        if (StringUtils.isNotBlank(report.getReportUserName())) {
+            qw.like("report_user_name", report.getReportUserName());
         }
-        if(StringUtils.isNotBlank(report.getReportChannel() )){
-            qw.eq("report_channel",report.getReportChannel());
+        if (StringUtils.isNotBlank(report.getReportChannel())) {
+            qw.eq("report_channel", report.getReportChannel());
         }
-        if(report.getWorkOrderEntryId()!=null){
-            qw.eq("work_order_entry_id",report.getWorkOrderEntryId());
+        if (report.getWorkOrderEntryId() != null) {
+            qw.eq("work_order_entry_id", report.getWorkOrderEntryId());
         }
-        if(params!=null&&params.get("workOrderEntryIds")!=null&&StringUtils.isNotBlank (String.valueOf(params.get("workOrderEntryIds")))  ){
-            qw.inSql("work_order_entry_id",String.valueOf(params.get("workOrderEntryIds")));
+        if (params != null && params.get("workOrderEntryIds") != null && StringUtils.isNotBlank(String.valueOf(params.get("workOrderEntryIds")))) {
+            qw.inSql("work_order_entry_id", String.valueOf(params.get("workOrderEntryIds")));
         }
-        if(StringUtils.isNotBlank(report.getQualityStatus() )){
-            qw.eq("quality_status",report.getQualityStatus());
+        if (StringUtils.isNotBlank(report.getQualityStatus())) {
+            qw.eq("quality_status", report.getQualityStatus());
         }
-        if(StringUtils.isNotBlank(report.getStatus() )){
-            qw.eq("status",report.getStatus());
+        if (StringUtils.isNotBlank(report.getStatus())) {
+            qw.eq("status", report.getStatus());
         }
         qw.orderByDesc("report_time");
         return reportMapper.selectReportList(qw);
@@ -120,69 +117,86 @@ public class ReportServiceImpl implements IReportService
      */
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public int insertReport(Report report)
-    {
+    public int insertReport(Report report) {
         Long workOrderEntryId = report.getWorkOrderEntryId();
         WorkOrderEntry workOrderEntry = workOrderEntryMapper.selectById(workOrderEntryId);
 
+
+
         //本道工序有领料任务，但未进行领料操作不允许报工
         Integer processSort = workOrderEntry.getProcessSort();
-            QueryWrapper<WorkOrderEntry> woeQw = new QueryWrapper<>();
-        woeQw.eq("workorder_id",workOrderEntry.getWorkorderId())
-          .eq("process_sort",processSort)
-          .isNotNull("pick_material_id");
+        QueryWrapper<WorkOrderEntry> woeQw = new QueryWrapper<>();
+        woeQw.eq("workorder_id", workOrderEntry.getWorkorderId())
+                .eq("process_sort", processSort)
+                .isNotNull("pick_material_id");
+
+        //定制化功能begin
+            //并且领料单的规格型号的长*宽与当前报工规格型号相同
+            //截取当前领料的长宽
+            String reportSpecification = workOrderEntry.getReportSpecification();
+            String[] parts = reportSpecification.split("\\*"); // 使用*作为分隔符，需要使用\\*转义*
+            for (String part : parts) {
+                if (part.endsWith("mm") ) {
+                    woeQw.like("pick_specification",part);
+                }
+                if(part.endsWith("m")){
+                    woeQw.like("pick_specification",part);
+                }
+            }
+        //定制化功能end
+
         //查对应工单，
         List<WorkOrderEntry> woeList = workOrderEntryMapper.selectList(woeQw);
         Boolean isPcik = false;
-        if(woeList!=null&&woeList.size()>0){
+        if (woeList != null && woeList.size() > 0) {
             //查对应领料单
             for (int i = 0; i < woeList.size(); i++) {
                 WorkOrderEntry woe = woeList.get(i);
                 QueryWrapper<ProPick> ppQw = new QueryWrapper<>();
-                ppQw.eq("work_order_entry_id",woe.getId());
+                ppQw.eq("work_order_entry_id", woe.getId());
                 List<ProPick> proPicks = proPickMapper.selectList(ppQw);
-                if (proPicks==null||proPicks.size()==0){
-                    isPcik= true;
+                if (proPicks == null || proPicks.size() == 0) {
+                    isPcik = true;
                 }
             }
         }
         //没有领料
-        if(isPcik){
+        if (isPcik) {
             return 0;
         }
 
         //如果编号为null,则自动为其生成编号
-        if ( StringUtils.isBlank(report.getNumber()) ){
-            SysCodeRule queryDomain  = new SysCodeRule();
+        if (StringUtils.isBlank(report.getNumber())) {
+            SysCodeRule queryDomain = new SysCodeRule();
             queryDomain.setBasicDomain("Report");
             List<SysCodeRule> sysCodeRules = sysCodeRuleService.selectSysCodeRuleList(queryDomain);
-            String number = sysCodeRuleService.queryNewCodeById(sysCodeRules.get(0).getId(),true);
+            String number = sysCodeRuleService.queryNewCodeById(sysCodeRules.get(0).getId(), true);
             report.setNumber(number);
         }
         int rows = reportMapper.insert(report);
         //更新SN码追溯表中的内容
         String snArray = report.getSnArray();
-        if(StringUtils.isNotBlank(snArray)){
+        if (StringUtils.isNotBlank(snArray)) {
             int i = snArray.lastIndexOf(",");
-            snArray = snArray.substring(0,i);
-            String SnContent = DateUtil.now()+"： "+report.getReportUserName()+"-进行报工操作("+report.getNumber()+")<br/> ";
-            Map<String,Object> map = new HashMap<>();
-            map.put("content",SnContent);
-            map.put("whereSql", " and sn_code in(" +snArray+")");
+            snArray = snArray.substring(0, i);
+            String SnContent = DateUtil.now() + "： " + report.getReportUserName() + "-进行报工操作(" + report.getNumber() + ")<br/> ";
+            Map<String, Object> map = new HashMap<>();
+            map.put("content", SnContent);
+            map.put("whereSql", " and sn_code in(" + snArray + ")");
             materialSnMapper.updateBatchSomeColumn(map);
         }
 
         //根据工单明细ID，查询所有报工单，数量之和大于等于工单明细中的数量，则将状态改为已完成
         BigDecimal planQ = workOrderEntry.getReportQuantity();
         QueryWrapper<Report> qw = new QueryWrapper<>();
-        qw.eq("work_order_entry_id",workOrderEntryId);
+        qw.eq("work_order_entry_id", workOrderEntryId);
         List<Report> reports = reportMapper.selectReportList(qw);
         for (int i = 0; i < reports.size(); i++) {
-            Report rep= reports.get(i);
+            Report rep = reports.get(i);
             BigDecimal reportQ = rep.getReportQuantity();
             planQ = planQ.subtract(reportQ);
         }
-        if(planQ.compareTo(new BigDecimal(0))==0||planQ.compareTo(new BigDecimal(0))==-1){
+        if (planQ.compareTo(new BigDecimal(0)) == 0 || planQ.compareTo(new BigDecimal(0)) == -1) {
             workOrderEntry.setStatus("B");
             workOrderEntryMapper.updateById(workOrderEntry);
         }
@@ -198,8 +212,7 @@ public class ReportServiceImpl implements IReportService
      */
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public AjaxResult updateReport(Report report)
-    {
+    public AjaxResult updateReport(Report report) {
         int i = reportMapper.updateById(report);
         return i > 0 ? AjaxResult.success() : AjaxResult.error();
     }
@@ -212,8 +225,7 @@ public class ReportServiceImpl implements IReportService
      */
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public AjaxResult deleteReportByIds(Long[] ids)
-    {
+    public AjaxResult deleteReportByIds(Long[] ids) {
         int i = reportMapper.deleteReportByIds(ids);
         return i > 0 ? AjaxResult.success(i) : AjaxResult.error();
     }
