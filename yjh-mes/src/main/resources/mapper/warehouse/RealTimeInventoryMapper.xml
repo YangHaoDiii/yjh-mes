@@ -62,7 +62,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                                     b.quantity,
                                     b.material_unit_name
                                 <!--  定制化查询Begin -->
-                                    ,'' as custom_field_a
+                                    ,null as custom_field_a
                                 <!-- 定制化查询End -->
                                 FROM
                                     wm_procure_into_entry b
@@ -125,7 +125,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                                     b.take_quantity AS quantity,
                                     b.material_unit_name
                                     <!--  定制化查询Begin -->
-                                        ,'' as custom_field_a
+                                        ,null as custom_field_a
                                     <!-- 定制化查询End -->
                                 FROM
                                     wm_take_inventory_entry b
@@ -148,7 +148,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                                     b.quantity,
                                     b.material_unit_name
                                     <!--  定制化查询Begin -->
-                                        ,'' as custom_field_a
+                                        ,null as custom_field_a
                                     <!-- 定制化查询End -->
                                 FROM
                                     wm_profit_loss_record_entry b
@@ -191,7 +191,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                                             b.quantity,
                                             b.material_unit_name
                                             <!--  定制化查询Begin -->
-                                                ,'' as custom_field_a
+                                                ,null as custom_field_a
                                             <!-- 定制化查询End -->
                                         FROM
                                             wm_production_pick_entry b
@@ -234,7 +234,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                                             b.quantity,
                                             b.material_unit_name
                                             <!--  定制化查询Begin -->
-                                                ,'' as custom_field_a
+                                                ,null as custom_field_a
                                             <!-- 定制化查询End -->
                                         FROM
                                             wm_profit_loss_record_entry b
@@ -257,7 +257,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                                             b.quantity,
                                             b.material_unit_name
                                             <!--  定制化查询Begin -->
-                                                ,'' as custom_field_a
+                                                ,null as custom_field_a
                                             <!-- 定制化查询End -->
                                         FROM
                                             wm_other_out_entry b

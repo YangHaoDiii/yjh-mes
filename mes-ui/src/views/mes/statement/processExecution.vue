@@ -27,7 +27,12 @@
           </div>
           <el-table  :data="item.entryList"  class="tableBox">
             <el-table-column label="状态" align="center" prop="status" width="50"/>
-            <el-table-column label="物料" align="center" prop="material" width="150"/>
+            <el-table-column label="客户" align="center" prop="customerName" width="180" :show-overflow-tooltip="true"/>
+            <el-table-column label="物料" align="center" prop="material" width="80"/>
+            <!--    天润定制部分功能begin          -->
+            <el-table-column label="印刷版" align="center" prop="extendField.banxing" width="80" v-if="item.name!=='吹膜'"/>
+            <el-table-column label="粘度" align="center" prop="extendField.viscosity" width="80" v-if="item.name.trim()==='涂胶'||item.name.trim()==='分切'"/>
+            <!--    天润定制部分功能end          -->
             <el-table-column label="规格型号" align="center" prop="specification" width="200"/>
             <el-table-column label="排产数" align="center" prop="planQuantity" width="80"/>
             <el-table-column label="报工数" align="center" prop="reportQuantity" width="80"/>
@@ -50,7 +55,12 @@
           </div>
           <el-table  :data="item.entryList" class="tableBox">
             <el-table-column label="状态" align="center" prop="status" width="50"/>
-            <el-table-column label="物料" align="center" prop="material" width="150"/>
+            <el-table-column label="客户" align="center" prop="customerName" width="180" :show-overflow-tooltip="true"/>
+            <el-table-column label="物料" align="center" prop="material" width="80"/>
+            <!--    天润定制部分功能begin          -->
+            <el-table-column label="印刷版" align="center" prop="extendField.banxing" width="80" v-if="item.name!=='吹膜'"/>
+            <el-table-column label="粘度" align="center" prop="extendField.viscosity" width="80" v-if="item.name.trim()==='涂胶'||item.name.trim()==='分切'"/>
+            <!--    天润定制部分功能end          -->
             <el-table-column label="规格型号" align="center" prop="specification" width="200"/>
             <el-table-column label="排产数" align="center" prop="planQuantity" width="80"/>
             <el-table-column label="报工数" align="center" prop="reportQuantity" width="80"/>

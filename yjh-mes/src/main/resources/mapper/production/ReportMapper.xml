@@ -20,10 +20,16 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                    prp.unqualified_quantity,prp.workshop_id,prp.workshop_name,
                    prp.station_id,prp.station_name,prp.is_settle,prp.wages,
                    prp.remark,
-                   prp.quality_status,prp.sn_array
+                   prp.quality_status,prp.sn_array,so.customer_name ,pwe.extend_field
             from pro_report prp
            left join pro_workorder_entry pwe on pwe.id =prp.work_order_entry_id
            left join pro_workorder pw on pw.id = pwe.workorder_id
+           left join sal_order_entry soe on
+            pw.source_info like concat('{"saleOrderEntryId":[',soe.id,']}') or
+            pw.source_info like concat('%,',soe.id,',%' ) or
+            pw.source_info like concat('%,',soe.id,']}')or
+            pw.source_info like concat('{"saleOrderEntryId":[',soe.id,',%' )
+           left join sal_order so on so.id = soe.main_id
              )as t
             ${ew.customSqlSegment}
     </select>

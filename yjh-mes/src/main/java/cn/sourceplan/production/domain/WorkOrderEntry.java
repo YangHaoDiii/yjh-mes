@@ -95,7 +95,6 @@ public class WorkOrderEntry
     /** 出库名称 */
     private String outWarehouseName;
 
-
     /** 扩展字段 */
     private String extendField;
 

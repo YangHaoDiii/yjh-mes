@@ -3,6 +3,7 @@ package cn.sourceplan.production.domain;
 import java.math.BigDecimal;
 import java.util.Date;
 
+import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.annotation.*;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import cn.sourceplan.quality.domain.ReportQuality;
@@ -185,6 +186,22 @@ public class Report extends BaseEntity
     @Excel(name = "状态")
     private String status;
 
+    /** 客户名称*/
+    @TableField(exist = false)
+    private String customerName;
 
+    /** 扩展字段
+     * 报工单的扩展字段取生产工单上的
+     * */
+    @TableField(exist = false)
+    private String extendField;
 
+    public void setExtendField(String extendField) {
+        this.extendField = extendField;
+        this.extendFieldJson = JSONObject.parseObject(extendField);
+    }
+
+    /** 扩展字段 String转json*/
+    @TableField(exist = false)
+    private JSONObject extendFieldJson;
 }

@@ -75,11 +75,20 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             pwe.report_specification AS specification,
             IFNULL(pwe.report_quantity ,0) AS planQuantity,
             IFNULL(SUM(prp.report_quantity),0)  AS reportQuantity,
-            CONCAT(ROUND(IFNULL(SUM(prp.report_quantity),0)/IFNULL(pwe.report_quantity ,0)*100) ,'%') AS `schedule`
+            CONCAT(ROUND(IFNULL(SUM(prp.report_quantity),0)/IFNULL(pwe.report_quantity ,0)*100) ,'%') AS `schedule`,
+            so.customer_name as customerName,
+            pwe.extend_field as extendField,
+            pw.source_info as sourceInfo
         FROM
             pro_workorder_entry pwe
-                LEFT JOIN pro_workorder pw ON pw.id = pwe.workorder_id
-                LEFT JOIN pro_report prp ON prp.work_order_entry_id = pwe.id
+            LEFT JOIN pro_workorder pw ON pw.id = pwe.workorder_id
+            LEFT JOIN pro_report prp ON prp.work_order_entry_id = pwe.id
+            left join sal_order_entry soe on
+                pw.source_info like concat('{"saleOrderEntryId":[',soe.id,']}') or
+                pw.source_info like concat('%,',soe.id,',%' ) or
+                pw.source_info like concat('%,',soe.id,']}')or
+                pw.source_info like concat('{"saleOrderEntryId":[',soe.id,',%' )
+            left join sal_order so on so.id = soe.main_id
         WHERE
             pwe.type = 'report'
           AND pw.pro_status IN ('A', 'B')

@@ -216,6 +216,9 @@
                   {{item}}
                 </el-row>
             </span>
+            <span v-else-if="item.field==='processName'">
+                   {{scope.row.workOrderEntryList[0].processName}}
+            </span>
             <span v-else>{{fieldFormat(scope.row,item)}}</span>
           </template>
         </el-table-column>
@@ -313,11 +316,12 @@ import {
   listWorkOrder,
   delWorkOrder, editProStatus,getWorkOrder,updateCustomSort
 } from '@/api/mes/production/workOrder'
-import { listFieldExtend } from "@/api/mes/system/fieldExtend";
+
 import { listRoute,getRoute } from "@/api/mes/production/route";
 import {listProcess} from "@/api/mes/production/process";
 import {listEquipment} from "@/api/mes/equipment/equipment";
 import {dictFormat, fieldFormat} from "@/utils/jinzhong";
+import { listFieldExtend } from "@/api/mes/system/fieldExtend";
 export default {
   name: "WorkOrder",
   dicts: ['production_status','sys_yes_no'],

@@ -52,6 +52,9 @@ public class ProductionReportController extends BaseController
         for (int i = 0; i < list.size(); i++) {
             JSONObject jsonObject = list.get(i);
             String schedule = jsonObject.getString("schedule");
+
+            String extendField = jsonObject.getString("extendField");
+            jsonObject.put("extendField",JSONObject.parseObject(extendField));
             schedule = schedule.substring(0, schedule.length() - 1);
             if(Integer.valueOf(schedule)<100){
                 newList.add(jsonObject);

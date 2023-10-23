@@ -120,27 +120,27 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList" ></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="reportList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="reportList" @selection-change="handleSelectionChange" class="tableBox" height="610px">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="报工单号" align="center" prop="number" />
-      <el-table-column label="工单号" align="center" prop="workOrderNumber" width="100"/>
-      <el-table-column label="产品" align="center" prop="materialName" width="120"/>
-      <el-table-column label="规格型号" align="center" prop="specification" width="150"/>
-      <el-table-column label="工序" align="center" prop="processName" />
-      <el-table-column label="报工时间" align="center" prop="reportTime" width="150"/>
-      <el-table-column label="排产数量" align="center" prop="quantity" />
-      <el-table-column label="报工数量" align="center" prop="reportQuantity" />
-      <el-table-column label="报工人" align="center" prop="reportUserName" />
+      <div v-for="(item,index) in entryFieldExtendList" >
+        <el-table-column :label="item.fieldName" align="center"  :width="item.width" show-overflow-tooltip='true' >
+          <template slot-scope="scope">
+            <!--  动态属性        -->
+            <span v-if="item.type==='dateTime'">
+                  {{ parseTime(fieldFormat(scope.row,item), '{y}-{m}-{d} {h}:{i}:{s}') }}
+            </span>
+            <span v-else>{{fieldFormat(scope.row,item)}}</span>
+          </template>
+        </el-table-column>
+      </div>
 <!--      <el-table-column label="车间" align="center" prop="workshopName" />-->
-      <el-table-column label="工位" align="center" prop="stationName" />
 <!--      <el-table-column label="工资结算" align="center" prop="isSettle">-->
 <!--        <template slot-scope="scope">-->
 <!--          <dict-tag :options="dict.type.sys_yes_no" :value="scope.row.isSettle"/>-->
 <!--        </template>-->
 <!--      </el-table-column>-->
 <!--      <el-table-column label="报工途径" align="center" prop="reportChannel" />-->
-      <el-table-column label="备注" align="center" prop="remark" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="110">
         <template slot-scope="scope">
           <el-button
             size="mini"
@@ -246,6 +246,8 @@ import Treeselect from '@riophae/vue-treeselect'
 import MaterialSelect from '@/components/mes/materialSelect'
 import reportQualityForm from '@/views/mes/quality/reportQuality/form'
 import payrollForm from '@/views/mes/finance/payroll/form'
+import {dictFormat, fieldFormat} from "@/utils/jinzhong";
+import { listFieldExtend } from "@/api/mes/system/fieldExtend";
 import {
   listPayroll,
   getPayroll,
@@ -294,7 +296,8 @@ export default {
       form: {},
       // 表单校验
       rules: {
-      }
+      },
+      entryFieldExtendList:{},
     };
   },
   activated(){
@@ -306,6 +309,7 @@ export default {
   },
 
   created() {
+    this.getFieldExtendList();
     this.getList();
   },
   methods: {
@@ -396,8 +400,34 @@ export default {
       batchAdd(this.payRollPreviewForm.list).then(response => {
         this.centerDialogVisible=false;
       })
-
-    }
+    },
+    fieldFormat(row,item){
+      return fieldFormat(row,item);
+    },
+    dictFormat(item){
+      return dictFormat(item);
+    },
+    getFieldExtendList(){
+      //获取销售订单子表扩展字段结构
+      listFieldExtend({pageSize: 99999,sourceBill:'proReport'}).then(response => {
+        this.entryFieldExtendList = response.rows;
+        this.loading = false;
+      });
+    },
   }
 };
 </script>
+<style lang="scss">
+.tableBox {
+  th {
+    padding: 0 !important;
+    height: 15px;
+    line-height: 15px;
+  }
+  td {
+    padding: 0 !important;
+    height: 15px;
+    line-height: 15px;
+  }
+}
+</style>

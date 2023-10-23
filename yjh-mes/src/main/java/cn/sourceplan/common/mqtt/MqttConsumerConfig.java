@@ -75,23 +75,23 @@ public class MqttConsumerConfig {
             client.connect(options);
             //订阅主题
             //主题
-                //查询设备列表中(启用状态)的所有序列号,进行订阅
-                QueryWrapper<Equipment> qw = new QueryWrapper<>();
-                qw.eq("status","0");
-                qw.isNotNull("iot_sn");
-                List<Equipment> equipmentList = equipmentMapper.selectList(qw);
-                //消息等级，和主题数组一一对应，服务端将按照指定等级给订阅了主题的客户端推送消息
-                int[] qos = new int[equipmentList.size()];
-                String[] topics = new String[equipmentList.size()];
-                for (int i = 0; i < equipmentList.size(); i++) {
-                    Equipment equipment = equipmentList.get(i);
-                    qos[i]=1;
-                    topics[i]=equipment.getIotSn();
-                }
+            //查询设备列表中(启用状态)的所有序列号,进行订阅
+            QueryWrapper<Equipment> qw = new QueryWrapper<>();
+            qw.eq("status","0");
+            qw.isNotNull("iot_sn");
+            List<Equipment> equipmentList = equipmentMapper.selectList(qw);
+            //消息等级，和主题数组一一对应，服务端将按照指定等级给订阅了主题的客户端推送消息
+            int[] qos = new int[equipmentList.size()];
+            String[] topics = new String[equipmentList.size()];
+            for (int i = 0; i < equipmentList.size(); i++) {
+                Equipment equipment = equipmentList.get(i);
+                qos[i]=1;
+                topics[i]=equipment.getIotSn();
+            }
             //订阅主题
-                //老款三色灯
-                //client.subscribe(topics,qos);
-                //新款三色灯
+            //老款三色灯
+            //client.subscribe(topics,qos);
+            //新款三色灯
 //                String[] topicsB = new String[1];
 //                int[] qosB = new int[1];
 //                topicsB[0]="/898604C4192290890384/dp";

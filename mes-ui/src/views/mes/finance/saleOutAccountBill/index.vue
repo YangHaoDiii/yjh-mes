@@ -646,7 +646,7 @@ export default {
           row.extendFieldJson.pingfang =  pingfang
           row.saleAmount = (pingfang * row.salePrice).toFixed(3);
         }else{
-          row.saleAmount = (row.quantity * row.salePrice).toFixed(3);
+          row.saleAmount = (row.extendFieldJson.pingfang * row.salePrice).toFixed(3);
         }
       //天润定制化功能 end
       this.counttotoalPrice();
