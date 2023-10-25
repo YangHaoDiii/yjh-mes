@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 
 import cn.hutool.core.date.DateUtil;
+import cn.sourceplan.common.core.page.PageDomain;
+import cn.sourceplan.common.core.page.TableSupport;
 import cn.sourceplan.production.domain.WorkOrder;
 import cn.sourceplan.production.domain.WorkOrderEntry;
 import cn.sourceplan.production.mapper.WorkOrderEntryMapper;
@@ -69,44 +71,8 @@ public class ReportServiceImpl implements IReportService {
      */
     @Override
     public List<Report> selectReportList(Report report) {
-        Map<String, Object> params = report.getParams();
-        QueryWrapper<Report> qw = new QueryWrapper<>();
-        //封装过滤条件
-        if (StringUtils.isNotBlank(report.getNumber())) {
-            qw.like("number", report.getNumber());
-        }
-        if (StringUtils.isNotBlank(report.getProcessName())) {
-            qw.like("process_name", report.getProcessName());
-        }
-        if (StringUtils.isNotBlank(report.getWorkOrderNumber())) {
-            qw.like("workOrderNumber", report.getWorkOrderNumber());
-        }
-        if (StringUtils.isNotBlank(report.getWorkOrderName())) {
-            qw.like("workOrderName", report.getWorkOrderName());
-        }
-        if (StringUtils.isNotBlank(report.getMaterialName())) {
-            qw.like("materialName", report.getMaterialName());
-        }
-        if (StringUtils.isNotBlank(report.getReportUserName())) {
-            qw.like("report_user_name", report.getReportUserName());
-        }
-        if (StringUtils.isNotBlank(report.getReportChannel())) {
-            qw.eq("report_channel", report.getReportChannel());
-        }
-        if (report.getWorkOrderEntryId() != null) {
-            qw.eq("work_order_entry_id", report.getWorkOrderEntryId());
-        }
-        if (params != null && params.get("workOrderEntryIds") != null && StringUtils.isNotBlank(String.valueOf(params.get("workOrderEntryIds")))) {
-            qw.inSql("work_order_entry_id", String.valueOf(params.get("workOrderEntryIds")));
-        }
-        if (StringUtils.isNotBlank(report.getQualityStatus())) {
-            qw.eq("quality_status", report.getQualityStatus());
-        }
-        if (StringUtils.isNotBlank(report.getStatus())) {
-            qw.eq("status", report.getStatus());
-        }
-        qw.orderByDesc("report_time");
-        return reportMapper.selectReportList(qw);
+
+        return reportMapper.selectReportList(report);
     }
 
     /**
@@ -120,7 +86,6 @@ public class ReportServiceImpl implements IReportService {
     public int insertReport(Report report) {
         Long workOrderEntryId = report.getWorkOrderEntryId();
         WorkOrderEntry workOrderEntry = workOrderEntryMapper.selectById(workOrderEntryId);
-
 
 
         //本道工序有领料任务，但未进行领料操作不允许报工
@@ -188,9 +153,9 @@ public class ReportServiceImpl implements IReportService {
 
         //根据工单明细ID，查询所有报工单，数量之和大于等于工单明细中的数量，则将状态改为已完成
         BigDecimal planQ = workOrderEntry.getReportQuantity();
-        QueryWrapper<Report> qw = new QueryWrapper<>();
-        qw.eq("work_order_entry_id", workOrderEntryId);
-        List<Report> reports = reportMapper.selectReportList(qw);
+        Report reportQuery = new Report();
+        reportQuery.setWorkOrderEntryId(workOrderEntryId);
+        List<Report> reports = reportMapper.selectReportList(reportQuery);
         for (int i = 0; i < reports.size(); i++) {
             Report rep = reports.get(i);
             BigDecimal reportQ = rep.getReportQuantity();

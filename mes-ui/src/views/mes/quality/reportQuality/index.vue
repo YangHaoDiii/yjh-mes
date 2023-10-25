@@ -104,8 +104,7 @@
         <el-button
           plain
           size="mini"
-          @click="handleAdd"
-          v-hasPermi="['quality:reportQuality:add']"
+          @click="getReport()"
         >上查工单</el-button>
       </el-col>
 <!--      <el-col :span="1.5">-->
@@ -145,15 +144,15 @@
 
     <el-table v-loading="loading" :data="reportQualityList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="质检单号" align="center" prop="number" />
+<!--      <el-table-column label="质检单号" align="center" prop="number" />-->
       <el-table-column label="报工单号" align="center" prop="reportNumber" />
-      <el-table-column label="工单号" align="center" prop="workOrderNumber" />
+      <el-table-column label="工单号" align="center" prop="workOrderNumber" width="100"/>
       <el-table-column label="工序" align="center" prop="processName" />
-      <el-table-column label="产品编码" align="center" prop="materialNumber" />
+<!--      <el-table-column label="产品编码" align="center" prop="materialNumber" />-->
       <el-table-column label="产品名称" align="center" prop="materialName" />
-      <el-table-column label="规格型号" align="center" prop="specification" />
+      <el-table-column label="规格型号" align="center" prop="specification" width="150"/>
       <el-table-column label="单位" align="center" prop="materialUnitName" />
-      <el-table-column label="批次号" align="center" prop="batchNumber" />
+<!--      <el-table-column label="批次号" align="center" prop="batchNumber" />-->
       <el-table-column label="质检类型" align="center" prop="qcType">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.qc_type" :value="scope.row.qcType"/>
@@ -162,12 +161,12 @@
       <el-table-column label="检测数量" align="center" prop="quantity" />
       <el-table-column label="合格数" align="center" prop="qualifiedQuantity" />
       <el-table-column label="不合格数" align="center" prop="unqualifiedQuantity" />
-      <el-table-column label="报工时间" align="center" prop="reportTime" width="180">
+      <el-table-column label="报工时间" align="center" prop="reportTime" width="120">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.reportTime, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="检测时间" align="center" prop="checkTime" width="180">
+      <el-table-column label="检测时间" align="center" prop="checkTime" width="120">
         <template slot-scope="scope">
           <span>{{ parseTime(scope.row.checkTime, '{y}-{m}-{d}') }}</span>
         </template>
@@ -438,6 +437,14 @@ export default {
     qualityAddClick(row){
       this.$refs.reportQualityForm.qualityInfo(row.id);
     },
+    //上查工单
+    getReport(){
+      //进行页面跳转
+      let reportQuality =  this.reportQualityList.filter(item => item.id ===this.ids[0]);
+      console.log("reportQuality===>",reportQuality)
+      this.$router.push({ name: "Report" , params: {reportNumber: reportQuality[0].reportNumber}});
+
+    }
   }
 };
 </script>

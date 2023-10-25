@@ -19,15 +19,13 @@ import org.springframework.stereotype.Repository;
 public interface ReportMapper extends BaseMapper<Report>
 {
 
-
     /**
      * 查询报工单列表
      *
-     * @param queryWrapper 报工单
+     * @param report 查询实体
      * @return 报工单集合
      */
-    public List<Report> selectReportList( @Param(Constants.WRAPPER) QueryWrapper<Report> queryWrapper );
-
+    public List<Report> selectReportList( Report report );
 
     /**
      * 批量删除报工单
@@ -38,4 +36,11 @@ public interface ReportMapper extends BaseMapper<Report>
     public int deleteReportByIds(Long[] ids);
 
 
+    /**
+     * 查询报工单列表数量
+     *
+     * @param report 查询实体
+     * @return 报工单集合
+     */
+    public int selectReportListCount( Report report );
 }

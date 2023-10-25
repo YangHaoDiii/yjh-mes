@@ -122,8 +122,6 @@ public class ReportQualityServiceImpl implements IReportQualityService
     public int insertReportQuality(ReportQuality reportQuality)
     {
 
-
-
         int i = reportQualityMapper.insert(reportQuality);
         //更新SN码追溯表中的内容
         String snArray = reportQuality.getSnArray();
@@ -136,7 +134,6 @@ public class ReportQualityServiceImpl implements IReportQualityService
             map.put("whereSql", " and sn_code in(" +snArray+")");
             materialSnMapper.updateBatchSomeColumn(map);
         }
-
 
         //插入等级表
         List<ReportQualityEntry> qualityLevelList = reportQuality.getQualityLevelList();
@@ -175,7 +172,6 @@ public class ReportQualityServiceImpl implements IReportQualityService
             Report report = reportMapper.selectById(id);
             report.setQualityStatus(reportStatus);
             reportMapper.updateById(report);
-
         }
 
         return i;

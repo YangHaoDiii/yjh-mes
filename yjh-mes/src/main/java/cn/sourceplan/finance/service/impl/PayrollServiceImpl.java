@@ -155,9 +155,10 @@ public class PayrollServiceImpl implements IPayrollService
 
 
         //查询所有报工单
-        QueryWrapper<Report> qwReport = new QueryWrapper<>();
-        qwReport.in("id",ids);
-        List<Report> reports = reportMapper.selectReportList(qwReport);
+        Report reportQ = new Report();
+        Map<String, Object> params = reportQ.getParams();
+        params.put("ids",StringUtils.join(ids,","));
+        List<Report> reports = reportMapper.selectReportList(reportQ);
 
         //按照人员分组
         Map<Long, List<Report>> map = reports.stream().collect(Collectors.groupingBy(t -> t.getReportUserId()));

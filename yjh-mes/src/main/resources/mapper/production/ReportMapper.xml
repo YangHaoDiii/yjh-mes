@@ -4,8 +4,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.sourceplan.production.mapper.ReportMapper">
 
-    <select id="selectReportList"  resultType="Report">
-        select *from (
+    <select id="selectReportList" parameterType="Report"  resultType="Report">
+        select * from (
             select
             pw.number workOrderNumber ,pwe.report_material_name materialName,
             pwe.report_specification specification,pw.material_unit_name materialUnitName,
@@ -30,8 +30,59 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             pw.source_info like concat('%,',soe.id,']}')or
             pw.source_info like concat('{"saleOrderEntryId":[',soe.id,',%' )
            left join sal_order so on so.id = soe.main_id
-             )as t
-            ${ew.customSqlSegment}
+            where 1=1
+        <if test="number != null  and number != ''"> and prp.number like concat('%', #{number}, '%')</if>
+        <if test="processName != null  and processName != ''"> and pwe.process_name like concat('%', #{processName}, '%')</if>
+        <if test="workOrderNumber != null  and workOrderNumber != ''"> and pw.number like concat('%', #{workOrderNumber}, '%')</if>
+        <if test="workOrderName != null  and workOrderName != ''"> and pw.name like concat('%', #{workOrderName}, '%')</if>
+        <if test="materialName != null  and materialName != ''"> and pwe.report_material_name like concat('%', #{materialName}, '%')</if>
+        <if test="reportUserName != null  and reportUserName != ''"> and prp.report_user_name like concat('%', #{reportUserName}, '%')</if>
+        <if test="reportChannel != null  and reportChannel != ''"> and prp.report_channel =#{reportChannel}</if>
+        <if test="workOrderEntryId != null  and workOrderEntryId != ''"> and prp.work_order_entry_id =#{workOrderEntryId}</if>
+        <if test="params.workOrderEntryIds != null  and params.workOrderEntryIds  != ''">
+            and prp.work_order_entry_id in (params.workOrderEntryIds)
+        </if>
+        <if test="params.ids != null  and params.ids  != ''">
+            and prp.id in (params.ids)
+        </if>
+        <if test="qualityStatus != null  and qualityStatus != ''"> and prp.quality_status =#{qualityStatus}</if>
+        <if test="status != null  and status != ''"> and prp.status =#{status}</if>
+        <if test="params.beginDate != null  and params.endDate != ''"> and report_time between #{params.beginDate} and #{params.endDate}</if>
+        <if test="params.pageNum != null  and params.pageSize != ''">
+            limit #{params.pageNum},#{params.pageSize}
+        </if>
+        ) t
+        order by t.report_time desc
+    </select>
+
+
+
+    <select id="selectReportListCount" parameterType="Report"  resultType="Integer">
+        select count(t.id) from
+        (select
+        prp.id
+        from pro_report prp
+        left join pro_workorder_entry pwe on pwe.id =prp.work_order_entry_id
+        left join pro_workorder pw on pw.id = pwe.workorder_id
+        where 1=1
+        <if test="number != null  and number != ''"> and prp.number like concat('%', #{number}, '%')</if>
+        <if test="processName != null  and processName != ''"> and pwe.process_name like concat('%', #{processName}, '%')</if>
+        <if test="workOrderNumber != null  and workOrderNumber != ''"> and pw.number like concat('%', #{workOrderNumber}, '%')</if>
+        <if test="workOrderName != null  and workOrderName != ''"> and pw.name like concat('%', #{workOrderName}, '%')</if>
+        <if test="materialName != null  and materialName != ''"> and pwe.report_material_name like concat('%', #{materialName}, '%')</if>
+        <if test="reportUserName != null  and reportUserName != ''"> and prp.report_user_name like concat('%', #{reportUserName}, '%')</if>
+        <if test="reportChannel != null  and reportChannel != ''"> and prp.report_channel =#{reportChannel}</if>
+        <if test="workOrderEntryId != null  and workOrderEntryId != ''"> and prp.work_order_entry_id =#{workOrderEntryId}</if>
+        <if test="params.workOrderEntryIds != null  and params.workOrderEntryIds  != ''">
+            and prp.work_order_entry_id in (params.workOrderEntryIds)
+        </if>
+        <if test="params.ids != null  and params.ids  != ''">
+            and prp.id in (params.ids)
+        </if>
+        <if test="qualityStatus != null  and qualityStatus != ''"> and prp.quality_status =#{qualityStatus}</if>
+        <if test="status != null  and status != ''"> and prp.status =#{status}</if>
+         ) t
+
     </select>
 
     <delete id="deleteReportByIds" parameterType="String">
@@ -40,9 +91,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{id}
         </foreach>
     </delete>
-
-
-
 
 
 </mapper>

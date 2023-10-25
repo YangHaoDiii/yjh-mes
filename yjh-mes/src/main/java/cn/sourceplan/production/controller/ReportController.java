@@ -1,7 +1,14 @@
 package cn.sourceplan.production.controller;
 
 import java.util.List;
+import java.util.Map;
 import javax.servlet.http.HttpServletResponse;
+
+import cn.sourceplan.common.constant.HttpStatus;
+import cn.sourceplan.common.core.page.PageDomain;
+import cn.sourceplan.common.core.page.TableSupport;
+import cn.sourceplan.production.mapper.ReportMapper;
+import com.github.pagehelper.PageInfo;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -34,6 +41,9 @@ public class ReportController extends BaseController
     @Autowired
     private IReportService reportService;
 
+    @Autowired
+    private ReportMapper reportMapper;
+
     /**
      * 查询报工单列表
      */
@@ -41,9 +51,20 @@ public class ReportController extends BaseController
     @GetMapping("/list")
     public TableDataInfo list(Report report)
     {
-        startPage();
+        PageDomain pageDomain = TableSupport.buildPageRequest();
+        Integer pageNum = pageDomain.getPageNum();
+        Integer pageSize = pageDomain.getPageSize();
+        Map<String, Object> params = report.getParams();
+        params.put("pageNum",pageNum);
+        params.put("pageSize",pageSize);
         List<Report> list = reportService.selectReportList(report);
-        return getDataTable(list);
+        int i = reportMapper.selectReportListCount(report);
+        TableDataInfo rspData = new TableDataInfo();
+        rspData.setCode(HttpStatus.SUCCESS);
+        rspData.setMsg("查询成功");
+        rspData.setRows(list);
+        rspData.setTotal(i);
+        return rspData;
     }
 
     /**

@@ -305,6 +305,10 @@ export default {
     if(typeof (workOrderNumber)!="undefined"){
       this.queryParams.workOrderNumber=workOrderNumber
     }
+    let reportNumber = this.$route.params.reportNumber;
+    if(typeof (reportNumber)!="undefined"){
+      this.queryParams.number=workOrderNumber
+    }
     this.getList();
   },
 

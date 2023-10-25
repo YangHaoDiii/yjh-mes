@@ -148,12 +148,13 @@ public class PcIndexServiceImpl implements PcIndexService {
     public JSONArray unqualifiedReason(HttpServletRequest httpServletRequest) {
 
         //过滤要查的报工单
-        QueryWrapper<Report> reportQW = new QueryWrapper<>();
-        reportQW.eq("status","A");
-        Map<String, Object> map = MesDateUtil.queryDateAddOneDay(httpServletRequest);
-        reportQW.ge("report_time",map.get("beginDate"));
-        reportQW.le("report_time",map.get("endDate"));
+
+        Report reportQW = new Report();
+        reportQW.setStatus("A");
+        Map<String, Object> params = reportQW.getParams();
+        params =MesDateUtil.queryDateAddOneDay(httpServletRequest);
         List<Report> reports = reportMapper.selectReportList(reportQW);
+
 
         JSONArray jsonArray = new JSONArray();
         //遍历报工单
