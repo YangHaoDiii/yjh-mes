@@ -1,5 +1,7 @@
 package cn.sourceplan.production.controller;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import javax.servlet.http.HttpServletResponse;
@@ -55,8 +57,20 @@ public class ReportController extends BaseController
         Integer pageNum = pageDomain.getPageNum();
         Integer pageSize = pageDomain.getPageSize();
         Map<String, Object> params = report.getParams();
-        params.put("pageNum",pageNum);
+        params.put("pageNum",(pageNum-1)*pageSize);
         params.put("pageSize",pageSize);
+        String[] reportTimeQuery = report.getReportTimeQuery();
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+        if (reportTimeQuery!=null&&reportTimeQuery.length>0){
+            params.put("reportTimeStart",reportTimeQuery[0]);
+            if(reportTimeQuery.length>1){
+                params.put("reportTimeEnd",reportTimeQuery[1]+" 23:59:59");
+            }else{
+                String format = sdf.format(new Date());
+                params.put("reportTimeEnd",format+" 23:59:59");
+            }
+        }
+
         List<Report> list = reportService.selectReportList(report);
         int i = reportMapper.selectReportListCount(report);
         TableDataInfo rspData = new TableDataInfo();

@@ -5,7 +5,7 @@
       <el-row>
         <el-col :span="6">
           <el-form-item label="入库单编号" prop="number">
-            <el-input v-model="form.number" placeholder="请输入入库单编号" />
+            <el-input v-model="form.number" placeholder="自动生成" :disabled="true"/>
           </el-form-item>
         </el-col>
         <el-col :span="6">
@@ -177,7 +177,7 @@ export default {
       // 表单校验
       rules: {
         number: [
-          { required: true, message: "单号不能为空", trigger: "blur" }
+
         ],
         intoDate: [
           { required: true, message: "入库日期不能为空", trigger: "blur" }

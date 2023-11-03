@@ -14,6 +14,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="materialName"    column="material_name"    />
         <result property="materialUnitName"    column="material_unit_name"    />
         <result property="customFieldA"    column="custom_field_a"    />
+        <result property="customFieldB"    column="custom_field_b"    />
     </resultMap>
 
     <sql id="selectRealTimeInventoryVo">
@@ -27,8 +28,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                 `intoG`.material_name,
                 `intoG`.material_unit_name
                 <!--  定制化查询Begin -->
-                    ,`intoG`.custom_field_a,
-                    SUBSTRING_INDEX(SUBSTRING_INDEX(`intoG`.specification, 'c', 1),'*',-1) AS custom_sort
+                    ,`intoG`.custom_field_a
+                    ,`intoG`.custom_field_b
+                    ,SUBSTRING_INDEX(SUBSTRING_INDEX(`intoG`.specification, 'c', 1),'*',-1) AS custom_sort
                 <!-- 定制化查询End -->
         FROM
             (
@@ -45,6 +47,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                     `into`.material_unit_name
                     <!--  定制化查询Begin -->
                         ,`into`.custom_field_a
+                        ,`into`.custom_field_b
                     <!-- 定制化查询End -->
                 FROM
                     (
@@ -63,6 +66,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                                     b.material_unit_name
                                 <!--  定制化查询Begin -->
                                     ,null as custom_field_a
+                                    ,null as custom_field_b
                                 <!-- 定制化查询End -->
                                 FROM
                                     wm_procure_into_entry b
@@ -83,7 +87,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                                     b.quantity,
                                     b.material_unit_name
                                     <!--  定制化查询Begin -->
-                                        ,JSON_UNQUOTE(JSON_EXTRACT(JSON_UNQUOTE(JSON_EXTRACT(extend_field, '$')), '$.viscosity')) AS  custom_field_a
+                                        ,JSON_UNQUOTE(JSON_EXTRACT(JSON_UNQUOTE(JSON_EXTRACT(b.extend_field, '$')), '$.viscosity')) AS  custom_field_a
+                                        ,JSON_UNQUOTE(JSON_EXTRACT(JSON_UNQUOTE(JSON_EXTRACT(b.extend_field, '$')), '$.banxing')) AS  custom_field_b
                                     <!-- 定制化查询End -->
                                 FROM
                                     wm_sale_return_entry b
@@ -104,7 +109,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                                     b.quantity,
                                     b.material_unit_name
                                     <!--  定制化查询Begin -->
-                                        ,JSON_UNQUOTE(JSON_EXTRACT(JSON_UNQUOTE(JSON_EXTRACT(extend_field, '$')), '$.viscosity')) AS  custom_field_a
+                                        ,JSON_UNQUOTE(JSON_EXTRACT(JSON_UNQUOTE(JSON_EXTRACT(b.extend_field, '$')), '$.viscosity')) AS  custom_field_a
+                                        ,JSON_UNQUOTE(JSON_EXTRACT(JSON_UNQUOTE(JSON_EXTRACT(b.extend_field, '$')), '$.banxing')) AS  custom_field_b
                                     <!-- 定制化查询End -->
                                 FROM
                                     wm_manufacture_into_entry b
@@ -126,6 +132,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                                     b.material_unit_name
                                     <!--  定制化查询Begin -->
                                         ,null as custom_field_a
+                                        ,null as custom_field_b
                                     <!-- 定制化查询End -->
                                 FROM
                                     wm_take_inventory_entry b
@@ -149,6 +156,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                                     b.material_unit_name
                                     <!--  定制化查询Begin -->
                                         ,null as custom_field_a
+                                        ,null as custom_field_b
                                     <!-- 定制化查询End -->
                                 FROM
                                     wm_profit_loss_record_entry b
@@ -165,7 +173,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                     `into`.specification,
                     `into`.material_name,
                     `into`.material_unit_name,
-                    `into`.custom_field_a
+                    `into`.custom_field_a,
+                    `into`.custom_field_b
             ) `intoG`
                 LEFT JOIN (
                 SELECT
@@ -192,6 +201,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                                             b.material_unit_name
                                             <!--  定制化查询Begin -->
                                                 ,null as custom_field_a
+                                                ,null as custom_field_b
                                             <!-- 定制化查询End -->
                                         FROM
                                             wm_production_pick_entry b
@@ -214,6 +224,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                                             b.material_unit_name
                                             <!--  定制化查询Begin -->
                                             ,JSON_UNQUOTE(JSON_EXTRACT(JSON_UNQUOTE(JSON_EXTRACT(extend_field, '$')), '$.viscosity')) AS  custom_field_a
+                                            ,JSON_UNQUOTE(JSON_EXTRACT(JSON_UNQUOTE(JSON_EXTRACT(extend_field, '$')), '$.banxing')) AS  custom_field_b
                                             <!-- 定制化查询End -->
                                         FROM
                                             wm_sale_out_entry b
@@ -235,6 +246,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                                             b.material_unit_name
                                             <!--  定制化查询Begin -->
                                                 ,null as custom_field_a
+                                                ,null as custom_field_b
                                             <!-- 定制化查询End -->
                                         FROM
                                             wm_profit_loss_record_entry b
@@ -258,6 +270,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                                             b.material_unit_name
                                             <!--  定制化查询Begin -->
                                                 ,null as custom_field_a
+                                                ,null as custom_field_b
                                             <!-- 定制化查询End -->
                                         FROM
                                             wm_other_out_entry b
@@ -272,7 +285,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                             `out`.specification,
                             `out`.material_name,
                             `out`.material_unit_name,
-                            `out`.custom_field_a
+                            `out`.custom_field_a,
+                            `out`.custom_field_b
                     ) `outG`
             ) `outGG` ON `outGG`.material_id = `intoG`.material_id
                 AND `outGG`.warehouse_id = `intoG`.warehouse_id
@@ -288,11 +302,26 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="materialId != null and  materialId!=''"> and `intoG`.material_id = #{materialId} </if>
             <if test="materialName != null  and materialName != ''"> and `intoG`.material_name like concat('%', #{materialName}, '%') </if>
             <if test="specification != null  and specification != ''"> and `intoG`.specification like concat('%', #{specification},'%') </if>
+            <if test="params.materialIds != null "> and `intoG`.material_id in (${params.materialIds}) </if>
+            <!--  天润定制化过滤功能begin -->
+            <if test="params.hdqj != null ">
+                <foreach collection="params.hdqj.split('-')"  item="item" index="index" >
+                    <if test="index==0">
+                        and CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(`intoG`.specification, '*', - 1),'c',1) AS DECIMAL (10, 2))
+                        <![CDATA[ >= ]]>  ${item}
+                    </if>
+                    <if test="index==1">
+                        and CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(`intoG`.specification, '*', - 1),'c',1) AS DECIMAL (10, 2))
+                        <![CDATA[ <= ]]>  ${item}
+                    </if>
+                </foreach>
+            </if>
+            <!--  天润定制化过滤功能end -->
         </where>
         order by warehouse_id asc,material_number asc
-        <!--  定制化排序Begin -->
+        <!--  定制化排序begin -->
             ,custom_sort asc
-        <!--  定制化排序Begin -->
+        <!--  定制化排序end -->
     </select>
 
 

@@ -73,6 +73,12 @@ public class SalOrderEntry extends BaseEntity
     @Excel(name = "销售数量")
     private BigDecimal quantity;
 
+    public void setQuantity(BigDecimal quantity) {
+        quantity= quantity.stripTrailingZeros();
+        quantity = quantity.scale() < 0 ? quantity.setScale(0) : quantity;
+        this.quantity = quantity;
+    }
+
     /** 单价 */
     @Excel(name = "单价")
     private BigDecimal price;

@@ -47,16 +47,16 @@ public class ProductionReportController extends BaseController
         String processName = httpServletRequest.getParameter("processName");
         List<JSONObject> list = productionReportMapper.queryProductionExecutionByProcess(processName);
 
-        List<JSONObject> newList = new ArrayList<>();
+
         //过滤掉已完成的
+        List<JSONObject> newList = new ArrayList<>();
         for (int i = 0; i < list.size(); i++) {
             JSONObject jsonObject = list.get(i);
             String schedule = jsonObject.getString("schedule");
-
             String extendField = jsonObject.getString("extendField");
             jsonObject.put("extendField",JSONObject.parseObject(extendField));
-            schedule = schedule.substring(0, schedule.length() - 1);
-            if(Integer.valueOf(schedule)<100){
+            schedule = schedule.replaceAll("%", "");
+            if(Double.valueOf(schedule)<=100){
                 newList.add(jsonObject);
             }
         }

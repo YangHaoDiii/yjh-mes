@@ -19,62 +19,24 @@
 <!--      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>-->
 <!--    </el-row>-->
     <div v-for="(item,index) in processlist">
-      <el-row v-if="index%2!=0">
-      <el-col :span="12">
-        <el-card class="box-card" style="margin: 10px">
+        <el-card class="box-card" style="margin: 10px" >
           <div slot="header" class="clearfix">
             <span>{{ item.name }}</span>
           </div>
-          <el-table  :data="item.entryList"  class="tableBox">
+          <el-table  :data="item.entryList"  class="tableBox" >
             <el-table-column label="状态" align="center" prop="status" width="50"/>
-            <el-table-column label="客户" align="center" prop="customerName" width="180" :show-overflow-tooltip="true"/>
-            <el-table-column label="物料" align="center" prop="material" width="80"/>
+            <el-table-column label="客户" align="center" prop="customerName" width="250" :show-overflow-tooltip="true"/>
+            <el-table-column label="物料" align="center" prop="material" width="120"/>
             <!--    天润定制部分功能begin          -->
-            <el-table-column label="印刷版" align="center" prop="extendField.banxing" width="80" v-if="item.name!=='吹膜'"/>
-            <el-table-column label="粘度" align="center" prop="extendField.viscosity" width="80" v-if="item.name.trim()==='涂胶'||item.name.trim()==='分切'"/>
+            <el-table-column label="印刷版" align="center" prop="extendField.banxing" width="120" v-if="item.name!=='吹膜'"/>
+            <el-table-column label="粘度" align="center" prop="extendField.viscosity" width="120" v-if="item.name.trim()==='涂胶'||item.name.trim()==='分切'"/>
             <!--    天润定制部分功能end          -->
             <el-table-column label="规格型号" align="center" prop="specification" width="200"/>
-            <el-table-column label="排产数" align="center" prop="planQuantity" width="80"/>
-            <el-table-column label="报工数" align="center" prop="reportQuantity" width="80"/>
+            <el-table-column label="排产数" align="center" prop="planQuantity" width="120"/>
+            <el-table-column label="报工数" align="center" prop="reportQuantity" width="120"/>
             <el-table-column label="进度" align="center" prop="schedule" />
           </el-table>
-          <pagination
-            v-show="total>0"
-            :total="total"
-            :page.sync="queryParams.pageNum"
-            :limit.sync="queryParams.pageSize"
-            @pagination="getList"
-          />
         </el-card>
-      </el-col>
-      </el-row>
-      <el-col :span="12" v-else>
-        <el-card class="box-card" style="margin: 10px">
-          <div slot="header" class="clearfix">
-            <span>{{ item.name }}</span>
-          </div>
-          <el-table  :data="item.entryList" class="tableBox">
-            <el-table-column label="状态" align="center" prop="status" width="50"/>
-            <el-table-column label="客户" align="center" prop="customerName" width="180" :show-overflow-tooltip="true"/>
-            <el-table-column label="物料" align="center" prop="material" width="80"/>
-            <!--    天润定制部分功能begin          -->
-            <el-table-column label="印刷版" align="center" prop="extendField.banxing" width="80" v-if="item.name!=='吹膜'"/>
-            <el-table-column label="粘度" align="center" prop="extendField.viscosity" width="80" v-if="item.name.trim()==='涂胶'||item.name.trim()==='分切'"/>
-            <!--    天润定制部分功能end          -->
-            <el-table-column label="规格型号" align="center" prop="specification" width="200"/>
-            <el-table-column label="排产数" align="center" prop="planQuantity" width="80"/>
-            <el-table-column label="报工数" align="center" prop="reportQuantity" width="80"/>
-            <el-table-column label="进度" align="center" prop="schedule" />
-          </el-table>
-          <pagination
-            v-show="total>0"
-            :total="total"
-            :page.sync="queryParams.pageNum"
-            :limit.sync="queryParams.pageSize"
-            @pagination="getList"
-          />
-        </el-card>
-      </el-col>
     </div>
   </div>
 </template>
@@ -137,15 +99,16 @@ export default {
 </script>
 <style lang="scss" >
   .tableBox {
-  th {
-  padding: 0 !important;
-  height: 20px;
-  line-height: 20px;
+    th {
+    padding: 0 !important;
+    height: 20px;
+    line-height: 20px;
+    }
+    td {
+    padding: 0 !important;
+    height: 20px;
+    line-height: 20px;
+    }
   }
-  td {
-  padding: 0 !important;
-  height: 20px;
-  line-height: 20px;
-  }
-  }
+
 </style>

@@ -204,4 +204,8 @@ public class Report extends BaseEntity
     /** 扩展字段 String转json*/
     @TableField(exist = false)
     private JSONObject extendFieldJson;
+
+
+    @TableField(exist = false)
+    private String[] reportTimeQuery;
 }

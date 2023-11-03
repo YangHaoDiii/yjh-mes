@@ -74,6 +74,24 @@
           end-placeholder="结束日期"
         ></el-date-picker>
       </el-form-item>
+<!--  天润定制功能begin    -->
+      <el-form-item label="印刷版" >
+        <el-input
+          v-model="queryParams.extendFieldJson.banxing"
+          placeholder="请输入"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="粘度" >
+        <el-input
+          v-model="queryParams.extendFieldJson.viscosity"
+          placeholder="请输入"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+<!--  天润定制功能end    -->
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -126,7 +144,7 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="saleOutAccountBillList" @selection-change="handleSelectionChange" show-summary :summary-method="getSummaries">
+    <el-table v-loading="loading" :data="saleOutAccountBillList" @selection-change="handleSelectionChange" show-summary :summary-method="getSummaries" height="550px">
       <el-table-column type="selection" width="55" align="center" />
       <div v-for="(item,index) in entryFieldExtendList" >
         <el-table-column :label="item.fieldName" align="center"  :width="item.width" show-overflow-tooltip='true' :prop="item.field">
@@ -395,7 +413,8 @@ export default {
         customerName: null,
         invoiceMark: null,
         outTime: null,
-        saleOutNumber: null
+        saleOutNumber: null,
+        extendFieldJson:{}
       },
       // 表单参数
       form: {},
@@ -438,12 +457,16 @@ export default {
     getList() {
       this.loading = true;
       this.queryParams.params = {};
-      if (null != this.daterangeOutTime && '' != this.daterangeOutTime) {
+      if (null != this.daterangeOutTime && '' !== this.daterangeOutTime) {
         this.queryParams.params["beginOutTime"] = this.daterangeOutTime[0];
         this.queryParams.params["endOutTime"] = this.daterangeOutTime[1];
       }
-      if(null != this.specification && '' != this.specification){
+      if(null != this.specification && '' !== this.specification){
         this.queryParams.params["specification"] = this.specification;
+      }
+      console.log("this.queryParams.extendFieldJson===>",this.queryParams.extendFieldJson)
+      if(Object.keys(this.queryParams.extendFieldJson).length !== 0) {
+        this.queryParams.params["extendFieldJson"]= JSON.stringify(this.queryParams.extendFieldJson) ;
       }
       listSaleOutAccountBill(this.queryParams).then(response => {
         this.saleOutAccountBillList = response.rows;

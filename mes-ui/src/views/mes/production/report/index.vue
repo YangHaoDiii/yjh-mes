@@ -61,6 +61,18 @@
           </el-select>
         </el-form-item>
       <el-form-item>
+        <el-form-item label="报工日期"  style="margin-left: 10px" >
+          <el-date-picker
+            v-model="queryParams.reportTimeQuery"
+            type="daterange"
+            unlink-panels
+            value-format="yyyy-MM-dd"
+            range-separator="至"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+            :picker-options="pickerOptions">
+          </el-date-picker>
+        </el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
       </el-form-item>
@@ -86,6 +98,16 @@
 <!--          v-hasPermi="['production:report:edit']"-->
 <!--        >修改</el-button>-->
 <!--      </el-col>-->
+      <el-col :span="1.5">
+        <el-button
+          type="success"
+          plain
+          size="mini"
+          :disabled="single"
+          v-hasPermi="['production:report:edit']"
+          @click="qualityAddClick"
+        >抽检</el-button>
+      </el-col>
       <el-col :span="1.5">
         <el-button
           type="danger"
@@ -145,14 +167,16 @@
           <el-button
             size="mini"
             type="text"
-            @click="qualityAddClick(scope.row)"
+            @click="qualityQueryClick(scope.row)"
             v-hasPermi="['production:report:edit']"
+            v-show="scope.row.qualityStatus==='C'||scope.row.qualityStatus==='D'"
           >质检单</el-button>
           <el-button
             size="mini"
             type="text"
             @click="payrollClick(scope.row)"
             v-hasPermi="['finance:payroll:edit']"
+            v-show="false"
           >工资单</el-button>
         </template>
       </el-table-column>
@@ -291,6 +315,8 @@ export default {
         workOrderName: null,
         reportUserName: null,
         reportChannel: null,
+        reportTimeQuery:[],
+        params:{}
       },
       // 表单参数
       form: {},
@@ -298,21 +324,88 @@ export default {
       rules: {
       },
       entryFieldExtendList:{},
+      pickerOptions: {
+        shortcuts: [
+          {
+            text: "本周",
+            onClick(picker) {
+              // 获取今天
+              const end = new Date();
+              // 获取当前周的第一天
+              const start = new Date(
+                end.getFullYear(),
+                end.getMonth(),
+                end.getDate() - ((end.getDay() + 6) % 7)
+              );
+              start.setTime(start.getTime());
+              picker.$emit("pick", [start, end]);
+            },
+          },
+          {
+            text: "本月",
+            onClick(picker) {
+              const end = new Date();
+              // 获取当前月的第一天
+              const start = new Date(end.getFullYear(), end.getMonth(), 1);
+              start.setTime(start.getTime());
+              picker.$emit("pick", [start, end]);
+            },
+          },
+          {
+            text: "本年",
+            onClick(picker) {
+              const end = new Date();
+              // 获取当前年的第一天
+              const start = new Date(end.getFullYear(), 0, 1);
+              start.setTime(start.getTime());
+              picker.$emit("pick", [start, end]);
+            },
+          },
+          {
+            text: "上一年",
+            onClick(picker) {
+              const now = new Date();
+              // 获取当前年的第一天
+              const start = new Date(now.getFullYear()-1, 0, 1);
+              const end = new Date(now.getFullYear()-1, 11, 31);
+              start.setTime(start.getTime());
+              picker.$emit("pick", [start, end]);
+            },
+          },
+        ]
+      },
     };
   },
   activated(){
     let workOrderNumber = this.$route.params.workOrderNumber;
     if(typeof (workOrderNumber)!="undefined"){
+      this.queryParams.reportTimeQuery=[]
+      this.queryParams.pageNum=null;
+      this.queryParams.pageSize=null;
       this.queryParams.workOrderNumber=workOrderNumber
     }
     let reportNumber = this.$route.params.reportNumber;
     if(typeof (reportNumber)!="undefined"){
-      this.queryParams.number=workOrderNumber
+      this.queryParams.reportTimeQuery=[]
+      this.queryParams.pageNum=null;
+      this.queryParams.pageSize=null;
+      this.queryParams.number=reportNumber
     }
     this.getList();
   },
 
   created() {
+    // 获取今天
+    const end = new Date();
+    // 获取当前周的第一天
+    const start = new Date(
+      end.getFullYear(),
+      end.getMonth(),
+      end.getDate() - ((end.getDay() + 6) % 7)
+    );
+    start.setTime(start.getTime());
+    this.queryParams.reportTimeQuery[0]=start.format('yyyy-MM-dd')
+    this.queryParams.reportTimeQuery[1]=end.format('yyyy-MM-dd')
     this.getFieldExtendList();
     this.getList();
   },
@@ -364,9 +457,26 @@ export default {
       this.single = selection.length!==1
       this.multiple = !selection.length
     },
-    //点击质检单新增按钮
-    qualityAddClick(row){
+    //点击质检单详情按钮
+    qualityQueryClick(row){
       this.$refs.reportQualityForm.qualityAddClick(row);
+    },
+    //点击质检单新增按钮
+    qualityAddClick(){
+      let id = this.ids[0];
+      let list =this.reportList.filter(function(item) {
+        return item.id === id;
+      });
+
+      if(list[0].qualityStatus!=='C'&&list[0].qualityStatus!=='D'){
+        list[0].isShow=true;
+        console.log("list[0].isShow===>",list[0].isShow)
+      }else{
+        list[0].isShow=false;
+        console.log("list[0].isShow===>",list[0].isShow)
+      }
+      this.$refs.reportQualityForm.qualityAddClick(list[0]);
+
     },
     //点击工资单按钮
     payrollClick(row){
@@ -418,6 +528,7 @@ export default {
         this.loading = false;
       });
     },
+
   }
 };
 </script>

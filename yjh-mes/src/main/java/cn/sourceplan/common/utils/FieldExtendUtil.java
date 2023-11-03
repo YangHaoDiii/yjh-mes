@@ -95,6 +95,12 @@ public class FieldExtendUtil
                 .setDataFormat(format);
         //列宽自适应
         setSizeColumn(writer.getSheet(),fieldExtendList.size()-1);
+
+        // number type
+        CellStyle numberCellStyle = styleSet.getCellStyleForNumber(); //获取单元格的数值样式
+
+        numberCellStyle.setDataFormat(dataFormat.getFormat("0")); //设置小数样式
+
         response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=utf-8");
         response.setHeader("Content-Disposition","attachment;filename="+sourceBill+".xlsx");
         ServletOutputStream out=response.getOutputStream();

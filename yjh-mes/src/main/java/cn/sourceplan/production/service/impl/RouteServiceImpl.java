@@ -120,6 +120,7 @@ public class RouteServiceImpl implements IRouteService
      *
      * @param route 工序路线对象
      */
+    @Override
     public void insertProRouteProcess(Route route)
     {
         List<RouteProcess> proRouteProcessList = route.getRouteProcessList();
@@ -137,5 +138,27 @@ public class RouteServiceImpl implements IRouteService
                 routeMapper.batchRouteProcess(list);
             }
         }
+    }
+
+    /**
+     *
+     * 根据当前工序id查询工艺路线
+     * 查询指定顺序的工序
+     *
+     * @param routeId
+     * @param sort
+     */
+    @Override
+    public RouteProcess getProcessBySort(Long routeId,int sort)
+    {
+
+        Route route = routeMapper.selectRouteById(routeId);
+        List<RouteProcess> routeProcessList = route.getRouteProcessList();
+        for (RouteProcess routeProcess : routeProcessList) {
+            if (routeProcess.getSort() == sort) {
+                return routeProcess;
+            }
+        }
+        return null;
     }
 }

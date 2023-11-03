@@ -4,11 +4,14 @@ import java.util.Arrays;
 import java.util.List;
 
 import cn.sourceplan.finance.mapper.SaleOutAccountEntryMapper;
+import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
+import java.util.Map;
+
 import cn.sourceplan.common.utils.StringUtils;
 import org.springframework.transaction.annotation.Transactional;
 import cn.sourceplan.finance.domain.SaleOutAccountEntry;
@@ -52,6 +55,17 @@ public class SaleOutAccountBillServiceImpl implements ISaleOutAccountBillService
     @Override
     public List<SaleOutAccountEntry> selectSaleOutAccountBillList(SaleOutAccountBill saleOutAccountBill)
     {
+
+        Map<String, Object> params = saleOutAccountBill.getParams();
+        Object extendFieldJson =  params.get("extendFieldJson");
+        if(extendFieldJson!=null){
+            //有自定义字段，进行过滤
+            Map map = JSON.parseObject(extendFieldJson.toString(), Map.class);
+            params.put("extendFieldJson",map);
+            System.out.println(map);
+        }
+
+
         return saleOutAccountBillMapper.selectSaleOutAccountBillList(saleOutAccountBill);
     }
 

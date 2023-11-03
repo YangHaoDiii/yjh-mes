@@ -4,6 +4,7 @@ import java.util.List;
 
 import cn.sourceplan.common.core.domain.AjaxResult;
 import cn.sourceplan.production.domain.Route;
+import cn.sourceplan.production.domain.RouteProcess;
 
 /**
  * 工序路线Service接口
@@ -53,4 +54,7 @@ public interface IRouteService
      */
     AjaxResult deleteRouteByIds(Long[] ids);
 
+    void insertProRouteProcess(Route route);
+
+    RouteProcess getProcessBySort(Long routeId, int sort);
 }

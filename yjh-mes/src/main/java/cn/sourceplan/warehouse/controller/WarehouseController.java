@@ -95,4 +95,7 @@ public class WarehouseController extends BaseController
     {
         return warehouseService.deleteWarehouseByIds(ids);
     }
+
+
+
 }

@@ -284,7 +284,19 @@ public class SaleOutServiceImpl implements ISaleOutService
     {
         saleOutMapper.deleteSaleOutEntryByMainId(saleOut.getId());
         insertSaleOutEntry(saleOut);
-        return saleOutMapper.updateById(saleOut);
+        int i = saleOutMapper.updateById(saleOut);
+        //重新生成销售出库对账单
+        QueryWrapper<SaleOutAccountEntry> qwE = new QueryWrapper<>();
+        qwE.eq("main_id",saleOut.getId());
+        saleOutAccountEntryMapper.delete(qwE);
+        QueryWrapper<SaleOutAccountBill> qw = new QueryWrapper<>();
+        qw.eq("sale_out_id",saleOut.getId());
+        saleOutAccountBillMapper.delete(qw);
+        SaleOutAccountBill saleOutAccountBill = generationAccoutBill(saleOut);
+        if(saleOutAccountBill!=null){
+            saleOutAccountBillService.insertSaleOutAccountBill(saleOutAccountBill);
+        }
+        return i;
     }
 
     /**

@@ -484,7 +484,8 @@ export default {
       //跳转排产页面
       let ll = this.processList.filter(item => item.processId==processId);
       console.log("ll.sort===>",ll)
-      this.$router.push({name: "workOrderPreviewA", params: {"ids": this.entryIds.join(),"billType":"saleOrder","processId":processId,"processSort":ll[0].sort}})
+      this.$router.push({name: "workOrderPreviewA", params:
+          {"ids": this.entryIds.join(),"billType":"saleOrder","processId":processId,"processSort":ll[0].sort,"routeId":ll[0].routeId}})
 
     },
     openProcessPlan(){

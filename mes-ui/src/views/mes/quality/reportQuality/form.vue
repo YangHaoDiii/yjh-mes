@@ -456,8 +456,8 @@ export default {
           // 表单数据初始化
           this.reportQuality = rq;
         }else{
-          this.$modal.msgWarning("不存在质检单");
-          return;
+          // this.$modal.msgWarning("不存在质检单");
+          // return;
           // 表单数据初始化
           this.reportQuality = {
             reportIds: row.id,
@@ -481,7 +481,6 @@ export default {
             qualityLevelList:[]
           };
         }
-
         this.resetForm("reportQualityForm");
         this.open = true;
       })

@@ -443,7 +443,6 @@ export default {
       let reportQuality =  this.reportQualityList.filter(item => item.id ===this.ids[0]);
       console.log("reportQuality===>",reportQuality)
       this.$router.push({ name: "Report" , params: {reportNumber: reportQuality[0].reportNumber}});
-
     }
   }
 };

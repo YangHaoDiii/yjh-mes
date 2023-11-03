@@ -111,6 +111,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="params.containsKey('materialName') ">
                 and b.material_name like concat('%', #{params.materialName}, '%')
             </if>
+            <if test="params.containsKey('specification') ">
+                and b.specification like concat('%', #{params.specification}, '%')
+            </if>
         </where>
         order by a.number desc,b.material_number asc
     </select>

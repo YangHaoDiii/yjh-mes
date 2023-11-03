@@ -27,6 +27,16 @@
           </el-option>
         </el-select>
       </el-form-item>
+      <!--   天润项目定制化功能begin   -->
+      <el-form-item label="厚度区间" >
+        <el-input
+          v-model="queryParams.params.hdqj"
+          placeholder="例如：3.5-8"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <!--   天润项目定制化功能end  -->
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -53,6 +63,7 @@
       <el-table-column label="规格型号" align="center" prop="specification" />
       <!--  天润项目定制功能Begin    -->
       <el-table-column label="粘度" align="center" prop="customFieldA" />
+      <el-table-column label="印刷版" align="center" prop="customFieldB" />
       <!--  天润项目定制功能End  -->
       <el-table-column label="单位" align="center" prop="materialUnitName" />
       <el-table-column label="数量" align="center" prop="quantity" />
@@ -112,6 +123,7 @@ export default {
         warehouseName: null,
         materialName: null,
         specification: null,
+        params:{}
       },
       // 表单参数
       form: {},

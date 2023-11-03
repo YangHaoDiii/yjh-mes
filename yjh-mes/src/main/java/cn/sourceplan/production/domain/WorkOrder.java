@@ -162,4 +162,7 @@ public class WorkOrder extends BaseEntity
      *  为移动端服务，根据工位，设备自定义排序
      * */
     private Integer customSort;
+
+    /** 工序路线ID */
+    private Long routeId;
 }

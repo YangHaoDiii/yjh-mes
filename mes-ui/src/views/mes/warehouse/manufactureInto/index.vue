@@ -79,7 +79,7 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="manufactureIntoList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" :data="manufactureIntoList" @selection-change="handleSelectionChange" height="650">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="入库单编号" align="center" prop="manufactureInto.number" width="100"/>
       <el-table-column label="入库日期" align="center" prop="manufactureInto.intoDate" width="120">
@@ -87,6 +87,7 @@
           <span>{{ parseTime(scope.row.manufactureInto.intoDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
+      <el-table-column label="交货人" align="center" prop="manufactureInto.delivererName" width="80"/>
       <el-table-column label="仓库名称" align="center" prop="manufactureInto.warehouseName" width="80"/>
       <el-table-column label="物料编号" align="center" prop="materialNumber" width="100"/>
       <el-table-column label="物料名称" align="center" prop="materialName" width="140"/>

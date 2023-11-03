@@ -70,12 +70,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                     '待排产'
                 WHEN 'B' THEN
                     '生产中'
+                WHEN 'D' THEN
+                    '已完成'
                 END AS `status`,
             pwe.report_material_name AS material,
             pwe.report_specification AS specification,
             IFNULL(pwe.report_quantity ,0) AS planQuantity,
             IFNULL(SUM(prp.report_quantity),0)  AS reportQuantity,
-            CONCAT(ROUND(IFNULL(SUM(prp.report_quantity),0)/IFNULL(pwe.report_quantity ,0)*100) ,'%') AS `schedule`,
+            CONCAT(ROUND(IFNULL(SUM(prp.report_quantity),0)/IFNULL(pwe.report_quantity ,0)*100,1) ,'%') AS `schedule`,
             so.customer_name as customerName,
             pwe.extend_field as extendField,
             pw.source_info as sourceInfo
@@ -91,12 +93,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             left join sal_order so on so.id = soe.main_id
         WHERE
             pwe.type = 'report'
-          AND pw.pro_status IN ('A', 'B')
+          AND pw.pro_status IN ('A', 'B','D')
           AND pwe.process_name LIKE #{processName}
 
         GROUP BY pwe.id,pwe.process_name,pwe.report_material_name,pwe.report_specification
         ORDER BY
-            FIELD(pw.pro_status, 'B', 'A')
+            FIELD(pw.pro_status, 'B', 'A','D'),
+            CAST(SUBSTRING(schedule, 1, LENGTH(schedule) - 1) AS UNSIGNED)
 
     </select>
 

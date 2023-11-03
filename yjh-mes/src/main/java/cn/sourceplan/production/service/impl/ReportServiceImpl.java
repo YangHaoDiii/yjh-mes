@@ -4,17 +4,24 @@ import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import cn.hutool.core.date.DateUtil;
 import cn.sourceplan.common.core.page.PageDomain;
 import cn.sourceplan.common.core.page.TableSupport;
+import cn.sourceplan.common.utils.SqlCheckUtil;
+import cn.sourceplan.production.domain.RouteProcess;
 import cn.sourceplan.production.domain.WorkOrder;
 import cn.sourceplan.production.domain.WorkOrderEntry;
 import cn.sourceplan.production.mapper.WorkOrderEntryMapper;
 import cn.sourceplan.production.mapper.WorkOrderMapper;
+import cn.sourceplan.production.service.IRouteService;
+import cn.sourceplan.production.service.IWorkOrderService;
 import cn.sourceplan.quality.domain.ReportQuality;
 import cn.sourceplan.warehouse.domain.ProPick;
 import cn.sourceplan.warehouse.mapper.ProPickMapper;
+import com.alibaba.fastjson2.JSONArray;
+import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import cn.sourceplan.barcode.mapper.MaterialSnMapper;
 import cn.sourceplan.common.core.domain.AjaxResult;
@@ -52,6 +59,12 @@ public class ReportServiceImpl implements IReportService {
     @Autowired
     private ProPickMapper proPickMapper;
 
+    @Autowired
+    private IWorkOrderService workOrderService;
+
+    @Autowired
+    private IRouteService routeService;
+
     /**
      * 查询报工单
      *
@@ -86,7 +99,6 @@ public class ReportServiceImpl implements IReportService {
     public int insertReport(Report report) {
         Long workOrderEntryId = report.getWorkOrderEntryId();
         WorkOrderEntry workOrderEntry = workOrderEntryMapper.selectById(workOrderEntryId);
-
 
         //本道工序有领料任务，但未进行领料操作不允许报工
         Integer processSort = workOrderEntry.getProcessSort();
@@ -166,6 +178,53 @@ public class ReportServiceImpl implements IReportService {
             workOrderEntryMapper.updateById(workOrderEntry);
         }
 
+        //将报工记录生成为下到工序的领料
+        WorkOrderEntry newWoe = new WorkOrderEntry();
+        newWoe.setPickMaterialId(report.getMaterialId());
+        newWoe.setPickMaterialName(report.getMaterialName());
+        newWoe.setPickQuantity(report.getReportQuantity());
+        newWoe.setPickSpecification(report.getSpecification());
+        newWoe.setId(null);
+        //获取主表销售订单id相同；并且分录为下道工序的workorder ，作为主键
+        WorkOrder workOrder = workOrderService.selectWorkOrderById(workOrderEntry.getWorkorderId());
+        RouteProcess process = routeService.getProcessBySort(workOrder.getRouteId(), processSort + 1);
+        newWoe.setProcessId(process.getId());
+        newWoe.setProcessName(process.getProcessName());
+        String sourceInfo = workOrder.getSourceInfo();
+        JSONObject sourceInfoJson = JSONObject.parseObject(sourceInfo);
+        // 获取JSONArray
+        JSONArray saleOrderEntryArr = sourceInfoJson.getJSONArray("saleOrderEntryId");
+        // 将JSONArray转换为List<Long>
+        List<Long> lList = saleOrderEntryArr.toJavaList(Long.class);
+        // 将List<Long>转换为Long数组
+        Long[] lArr = lList.toArray(new Long[0]);
+        String sql = SqlCheckUtil.querySourceInfo("saleOrderEntryId", lArr);
+        QueryWrapper<WorkOrder> WOqw = new QueryWrapper<>();
+        WOqw.apply(" 1=1 "+sql);
+        List<WorkOrder> workOrders = workOrderMapper.selectList(WOqw);
+
+        for (WorkOrder workOrder1 : workOrders) {
+            QueryWrapper<WorkOrderEntry> woeQW= new QueryWrapper<>();
+            woeQW.eq("workorder_id",workOrder1.getId());
+            List<WorkOrderEntry> workOrderEntries = workOrderEntryMapper.selectList(woeQW);
+            if(workOrderEntries==null|| workOrderEntries.isEmpty())continue;
+            for (WorkOrderEntry workOrderEntry1 : workOrderEntries) {
+                if (Objects.equals(workOrderEntry1.getProcessId(), process.getProcessId())) {
+                    newWoe.setWorkorderId(workOrder1.getId());
+                    continue;
+                }
+            }
+        }
+        newWoe.setStationId(null);
+        newWoe.setStationName(null);
+        newWoe.setMachineId(null);
+        newWoe.setMachineName(null);
+        newWoe.setType("pick");
+        newWoe.setProcessSort(processSort+1);
+        if(newWoe.getWorkorderId()!=null){
+            //保存领料单
+            workOrderEntryMapper.insert(newWoe);
+        }
         return rows;
     }
 

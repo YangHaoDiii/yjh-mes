@@ -39,6 +39,22 @@
           @keyup.enter.native="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="供应商"  >
+        <el-input
+          v-model="queryParams.supplierName"
+          placeholder="请输入"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="规格型号"  >
+        <el-input
+          v-model="queryParams.params.specification"
+          placeholder="请输入"
+          clearable
+          @keyup.enter.native="handleQuery"
+        />
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
         <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
@@ -80,7 +96,7 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="procureIntoList" @selection-change="handleSelectionChange" class="tableBox">
+    <el-table v-loading="loading" :data="procureIntoList" @selection-change="handleSelectionChange" class="tableBox" height="630px">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="入库单编号" align="center" prop="procureInto.number" width="110"/>
       <el-table-column label="入库日期" align="center" prop="procureInto.intoDate" width="100">
@@ -177,6 +193,8 @@ export default {
         checkDate: null,
         params:{
           materialName:null,
+          supplierName:null,
+          specification:null
         }
       },
       // 表单参数

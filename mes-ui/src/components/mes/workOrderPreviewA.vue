@@ -390,6 +390,7 @@ export default {
       let ids = this.$route.params.ids;
       let processId = this.$route.params.processId;
       this.processSort = this.$route.params.processSort;
+      let routeId = this.$route.params.routeId;
 
       if (ids === undefined || ids == null) {
         this.$confirm('此页面无任何可生成的排产计划,请重新操作', '提示', {
@@ -431,6 +432,7 @@ export default {
           workOrder.proStatus = 'A';
           workOrder.annex = soe.salOrder.annex;
           workOrder.extendFieldJson = soe.extendFieldJson;
+          workOrder.routeId =routeId;
           //将订单信息默认携带到报工上
           reportEntryList.push({
             reportQuantity: soe.quantity,
@@ -451,17 +453,17 @@ export default {
         //放到第一行数据中
         this.form.workOrderList[0].reportEntryList=reportEntryList;
         //将上一道工序的报工携带到本道的领料上
-        getFrontProcessReport({salOrderEntryIds: ids,sort: this.processSort}).then(res =>{
-          let list = res.data;
-          for (let i = 0; i < list.length; i++) {
-            list[i].processId=this.process.id,
-            list[i].processName=this.process.name,
-            list[i].processSort=this.processSort
-          }
-          this.form.workOrderList[0].pickEntryList=list;
-          this.onRowClick();
-        })
-
+        // getFrontProcessReport({salOrderEntryIds: ids,sort: this.processSort}).then(res =>{
+        //   let list = res.data;
+        //   for (let i = 0; i < list.length; i++) {
+        //     list[i].processId=this.process.id,
+        //     list[i].processName=this.process.name,
+        //     list[i].processSort=this.processSort
+        //   }
+        //   this.form.workOrderList[0].pickEntryList=list;
+        //   this.onRowClick();
+        // })
+        this.onRowClick();
         console.log("this.form.workOrderList===>",this.form.workOrderList)
       })
     },

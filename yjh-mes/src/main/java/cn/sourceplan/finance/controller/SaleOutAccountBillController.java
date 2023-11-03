@@ -2,6 +2,7 @@ package cn.sourceplan.finance.controller;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import javax.servlet.http.HttpServletResponse;
 
 import cn.sourceplan.common.utils.FieldExtendUtil;
@@ -46,6 +47,7 @@ public class SaleOutAccountBillController extends BaseController
     @GetMapping("/list")
     public TableDataInfo list(SaleOutAccountBill saleOutAccountBill)
     {
+
         startPage();
         List<SaleOutAccountEntry> list = saleOutAccountBillService.selectSaleOutAccountBillList(saleOutAccountBill);
         return getDataTable(list);

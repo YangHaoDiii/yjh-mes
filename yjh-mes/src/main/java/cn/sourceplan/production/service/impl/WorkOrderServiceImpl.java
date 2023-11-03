@@ -256,7 +256,7 @@ public class WorkOrderServiceImpl implements IWorkOrderService
             //拼接子表查询语句
             String entryWhereSql =
                     //根据工位ID查工单子表,
-                    "and b.station_id = null or  trim(b.station_id)='' ";
+                    "and b.station_id = null or  trim(b.station_id)='' order by a.number desc ";
             map.put("entryWhereSql",entryWhereSql);
 
             List<WorkOrder> workOrderList = workOrderMapper.selectWorkOrderListForMobile(map);
@@ -285,10 +285,10 @@ public class WorkOrderServiceImpl implements IWorkOrderService
         //有可能工单主表处于未完成状态，但是明细已经完成
         if(mobileStatus.equals("B")){
             entryWhereSql+= " AND  ( b.`STATUS` is null or  b. `STATUS`!= 'B'  )  "
-                    +" and a.pro_status = 'B' ";
+                    +" and a.pro_status = 'B' order by a.custom_sort, a.priority asc";
         }
         if(mobileStatus.equals("D")){
-            entryWhereSql+= " and (a.pro_status = 'D' or    b. `STATUS`= 'B'  )  ";
+            entryWhereSql+= " and (a.pro_status = 'D' or    b. `STATUS`= 'B'  ) order by a.number desc ";
         }
         map.put("entryWhereSql",entryWhereSql);
         List<WorkOrder> workOrderList = workOrderMapper.selectWorkOrderListForMobile(map);
