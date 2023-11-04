@@ -153,6 +153,7 @@ public class RouteServiceImpl implements IRouteService
     {
 
         Route route = routeMapper.selectRouteById(routeId);
+        if (route ==null) return null;
         List<RouteProcess> routeProcessList = route.getRouteProcessList();
         for (RouteProcess routeProcess : routeProcessList) {
             if (routeProcess.getSort() == sort) {

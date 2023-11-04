@@ -91,7 +91,7 @@
       <el-row>
         <el-col :span="8">
           <el-form-item label="质检数量" prop="quantity">
-            <el-input v-model="reportQuality.quantity" :disabled="true" />
+            <el-input v-model="reportQuality.quantity"  />
           </el-form-item>
         </el-col>
         <el-col :span="16">
@@ -302,16 +302,22 @@ export default {
         checkUserId: [
           { required: true, message: "质检员必选", trigger: "blur" }
         ],
+        quantity: [
+          {required: true,
+            pattern:/^\d+(\.\d+)?$/g,
+            message: '请输入数字',
+            trigger: "blur" }
+        ],
         qualifiedQuantity: [
           {required: true,
-            pattern:/^[1-9]*[1-9][0-9]*$/g,
-            message: '请输入大于0的数字',
+            pattern:/^\d+(\.\d+)?$/g,
+            message: '请输入数字',
             trigger: "blur" }
         ],
         unqualifiedQuantity: [
           {required: true,
-            pattern:/^[1-9]*[1-9][0-9]*$/g,
-            message: '请输入大于0的数字',
+            pattern:/^\d+(\.\d+)?$/g,
+            message: '请输入数字',
             trigger: "blur" }
         ],
       },

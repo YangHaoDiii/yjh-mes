@@ -99,7 +99,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         GROUP BY pwe.id,pwe.process_name,pwe.report_material_name,pwe.report_specification
         ORDER BY
             FIELD(pw.pro_status, 'B', 'A','D'),
-            CAST(SUBSTRING(schedule, 1, LENGTH(schedule) - 1) AS UNSIGNED)
+            CAST(
+                SUBSTRING(
+                        CONCAT( ROUND( IFNULL( SUM( prp.report_quantity ), 0 )/ IFNULL( pwe.report_quantity, 0 )* 100, 1 ), '%' ),
+                        1,
+                        LENGTH(
+                                CONCAT( ROUND( IFNULL( SUM( prp.report_quantity ), 0 )/ IFNULL( pwe.report_quantity, 0 )* 100, 1 ), '%' )
+                        ) - 1
+                ) AS UNSIGNED
+            )
 
     </select>
 

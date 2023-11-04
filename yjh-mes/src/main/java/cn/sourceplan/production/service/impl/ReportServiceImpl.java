@@ -187,9 +187,6 @@ public class ReportServiceImpl implements IReportService {
         newWoe.setId(null);
         //获取主表销售订单id相同；并且分录为下道工序的workorder ，作为主键
         WorkOrder workOrder = workOrderService.selectWorkOrderById(workOrderEntry.getWorkorderId());
-        RouteProcess process = routeService.getProcessBySort(workOrder.getRouteId(), processSort + 1);
-        newWoe.setProcessId(process.getId());
-        newWoe.setProcessName(process.getProcessName());
         String sourceInfo = workOrder.getSourceInfo();
         JSONObject sourceInfoJson = JSONObject.parseObject(sourceInfo);
         // 获取JSONArray
@@ -202,7 +199,8 @@ public class ReportServiceImpl implements IReportService {
         QueryWrapper<WorkOrder> WOqw = new QueryWrapper<>();
         WOqw.apply(" 1=1 "+sql);
         List<WorkOrder> workOrders = workOrderMapper.selectList(WOqw);
-
+        RouteProcess process = routeService.getProcessBySort(workOrder.getRouteId(), processSort + 1);
+        outerLoop:
         for (WorkOrder workOrder1 : workOrders) {
             QueryWrapper<WorkOrderEntry> woeQW= new QueryWrapper<>();
             woeQW.eq("workorder_id",workOrder1.getId());
@@ -211,9 +209,25 @@ public class ReportServiceImpl implements IReportService {
             for (WorkOrderEntry workOrderEntry1 : workOrderEntries) {
                 if (Objects.equals(workOrderEntry1.getProcessId(), process.getProcessId())) {
                     newWoe.setWorkorderId(workOrder1.getId());
-                    continue;
+                    newWoe.setProcessId(process.getId());
+                    newWoe.setProcessName(process.getProcessName());
+                    break outerLoop;
                 }
+                //天润项目定制化功能begin
+                //向下多找一级
+                RouteProcess processB = routeService.getProcessBySort(workOrder.getRouteId(), processSort + 2);
+                if (Objects.equals(workOrderEntry1.getProcessId(), processB.getProcessId())) {
+                    newWoe.setWorkorderId(workOrder1.getId());
+                    newWoe.setProcessId(processB.getId());
+                    newWoe.setProcessName(processB.getProcessName());
+                    break outerLoop;
+                }
+                //天润项目定制化功能end
             }
+        }
+
+        if(process==null){
+            return rows;
         }
         newWoe.setStationId(null);
         newWoe.setStationName(null);
