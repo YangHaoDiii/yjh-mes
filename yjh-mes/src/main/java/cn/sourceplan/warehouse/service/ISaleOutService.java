@@ -1,6 +1,8 @@
 package cn.sourceplan.warehouse.service;
 
 import java.util.List;
+
+import cn.sourceplan.common.core.domain.AjaxResult;
 import cn.sourceplan.warehouse.domain.SaleOut;
 
 /**
@@ -33,7 +35,7 @@ public interface ISaleOutService
      * @param saleOut 销售出库单主表
      * @return 结果
      */
-    public int insertSaleOut(SaleOut saleOut);
+    public AjaxResult insertSaleOut(SaleOut saleOut);
 
     /**
      * 修改销售出库单主表
@@ -41,7 +43,7 @@ public interface ISaleOutService
      * @param saleOut 销售出库单主表
      * @return 结果
      */
-    public int updateSaleOut(SaleOut saleOut);
+    public AjaxResult updateSaleOut(SaleOut saleOut);
 
     /**
      * 批量删除销售出库单主表

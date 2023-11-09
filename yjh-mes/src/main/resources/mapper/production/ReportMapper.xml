@@ -5,7 +5,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 <mapper namespace="cn.sourceplan.production.mapper.ReportMapper">
 
     <select id="selectReportList" parameterType="Report"  resultType="Report">
-            select
+            select DISTINCT
             pw.number workOrderNumber ,pwe.report_material_name materialName,
             pwe.report_specification specification,pw.material_unit_name materialUnitName,
                    pwe.report_quantity as quantity,
@@ -62,6 +62,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="selectReportListCount" parameterType="Report"  resultType="Integer">
         select count(t.id) from
         (select
+        DISTINCT
         prp.id
         from pro_report prp
         left join pro_workorder_entry pwe on pwe.id =prp.work_order_entry_id

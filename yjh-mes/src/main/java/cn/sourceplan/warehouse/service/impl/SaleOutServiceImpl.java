@@ -7,6 +7,7 @@ import java.util.Date;
 import java.util.List;
 
 import cn.hutool.core.util.NumberUtil;
+import cn.sourceplan.common.core.domain.AjaxResult;
 import cn.sourceplan.common.domain.SysCodeRule;
 import cn.sourceplan.common.service.ISysCodeRuleService;
 import cn.sourceplan.common.utils.SqlCheckUtil;
@@ -17,14 +18,16 @@ import cn.sourceplan.finance.mapper.SaleOutAccountEntryMapper;
 import cn.sourceplan.finance.service.ISaleOutAccountBillService;
 import cn.sourceplan.production.domain.WorkOrder;
 import cn.sourceplan.production.mapper.WorkOrderMapper;
+import cn.sourceplan.system.service.ISysConfigService;
+import cn.sourceplan.warehouse.domain.RealTimeInventory;
 import cn.sourceplan.warehouse.mapper.SaleOutEntryMapper;
 import cn.sourceplan.warehouse.mapper.SaleOutMapper;
 import cn.sourceplan.sale.domain.SalOrderEntry;
 import cn.sourceplan.sale.mapper.SalOrderEntryMapper;
 import cn.sourceplan.sale.mapper.SalOrderMapper;
+import cn.sourceplan.warehouse.service.IRealTimeInventoryService;
 import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import org.omg.PortableInterceptor.ACTIVE;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.ArrayList;
@@ -71,6 +74,12 @@ public class SaleOutServiceImpl implements ISaleOutService
     @Autowired
     private SaleOutAccountEntryMapper saleOutAccountEntryMapper;
 
+    @Autowired
+    private ISysConfigService configService;
+
+    @Autowired
+    private IRealTimeInventoryService realTimeInventoryService;
+
     /**
      * 查询销售出库单主表
      *
@@ -115,27 +124,39 @@ public class SaleOutServiceImpl implements ISaleOutService
      */
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public int insertSaleOut(SaleOut saleOut)
-    {
-
+    public AjaxResult insertSaleOut(SaleOut saleOut) {
         //如果编号为null,则自动为其生成编号
-        if ( StringUtils.isBlank(saleOut.getNumber()) ){
-            SysCodeRule queryDomain  = new SysCodeRule();
+        if (StringUtils.isBlank(saleOut.getNumber())) {
+            SysCodeRule queryDomain = new SysCodeRule();
             queryDomain.setBasicDomain("SaleOut");
             List<SysCodeRule> sysCodeRules = sysCodeRuleService.selectSysCodeRuleList(queryDomain);
-            String number = sysCodeRuleService.queryNewCodeById(sysCodeRules.get(0).getId(),true);
+            String number = sysCodeRuleService.queryNewCodeById(sysCodeRules.get(0).getId(), true);
             saleOut.setNumber(number);
         }
 
         int rows = saleOutMapper.insert(saleOut);
-        insertSaleOutEntry(saleOut);
+
+        String result = null;
+        try {
+            // 执行数据库操作
+            result = insertSaleOutEntry(saleOut);
+            // 这里可以抛出异常来触发事务回滚
+            // 如果抛出异常，方法执行的操作将会被回滚
+            if (!result.equals("true")) {
+                throw new RuntimeException("Something went wrong");
+            }
+        } catch (Exception e) {
+            // 处理异常
+            // 如果发生异常，事务将被回滚
+            return AjaxResult.error(result);
+        }
 
         //生成销售出库对账单
         SaleOutAccountBill saleOutAccountBill = generationAccoutBill(saleOut);
-        if(saleOutAccountBill!=null){
+        if (saleOutAccountBill != null) {
             saleOutAccountBillService.insertSaleOutAccountBill(saleOutAccountBill);
         }
-        return rows;
+        return AjaxResult.success();
     }
 
     private SaleOutAccountBill generationAccoutBill(SaleOut saleOut) {
@@ -280,10 +301,13 @@ public class SaleOutServiceImpl implements ISaleOutService
      */
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public int updateSaleOut(SaleOut saleOut)
+    public AjaxResult updateSaleOut(SaleOut saleOut)
     {
         saleOutMapper.deleteSaleOutEntryByMainId(saleOut.getId());
-        insertSaleOutEntry(saleOut);
+        String result = insertSaleOutEntry(saleOut);
+        if(!"true".equals(result)){
+            return AjaxResult.error(result);
+        }
         int i = saleOutMapper.updateById(saleOut);
         //重新生成销售出库对账单
         QueryWrapper<SaleOutAccountEntry> qwE = new QueryWrapper<>();
@@ -296,7 +320,7 @@ public class SaleOutServiceImpl implements ISaleOutService
         if(saleOutAccountBill!=null){
             saleOutAccountBillService.insertSaleOutAccountBill(saleOutAccountBill);
         }
-        return i;
+        return AjaxResult.success();
     }
 
     /**
@@ -344,16 +368,39 @@ public class SaleOutServiceImpl implements ISaleOutService
      * 新增销售出库子表信息
      *
      * @param saleOut 销售出库单主表对象
+     * @return  返回 -1(禁止负库存) 返回0(无销售出库明细)
      */
-    public void insertSaleOutEntry(SaleOut saleOut)
+    public String insertSaleOutEntry(SaleOut saleOut)
     {
         List<SaleOutEntry> saleOutEntryList = saleOut.getSaleOutEntryList();
         Long id = saleOut.getId();
+        Integer retult =0;
         if (StringUtils.isNotNull(saleOutEntryList))
         {
             List<SaleOutEntry> list = new ArrayList<SaleOutEntry>();
+            //是否允许负库存
+            String s = configService.selectConfigByKey("mes.wm.negativeInventory");
+            boolean negativeInventory = "true".equals(s);
             for (SaleOutEntry saleOutEntry : saleOutEntryList)
             {
+                if(!negativeInventory){
+                    RealTimeInventory realTimeInventory = new RealTimeInventory();
+                    realTimeInventory.setMaterialId(saleOutEntry.getMaterialId());
+                    realTimeInventory.setWarehouseId(saleOut.getWarehouseId());
+                    realTimeInventory.setSpecification(saleOutEntry.getSpecification());
+                    List<JSONObject> jsonObjects = realTimeInventoryService.selectRealTimeInventoryList(realTimeInventory);
+                    if(jsonObjects==null|| jsonObjects.isEmpty()){
+                        return "物料："+saleOutEntry.getMaterialName()+"("+saleOutEntry.getSpecification()+")库存不足,";
+                    }
+                    for (JSONObject jsonObject : jsonObjects) {
+                        Float quantity = jsonObject.getFloat("quantity");
+                        float v = saleOutEntry.getQuantity().floatValue();
+                        if (quantity < v) {
+                            return "物料："+saleOutEntry.getMaterialName()+"("+saleOutEntry.getSpecification()+")库存不足,";
+                        }
+                    }
+                }
+
                 Long saleOrderEntryId = saleOutEntry.getSaleOrderEntryId();
                 //如果该出库单由销售订单下推生成，则需要回写销售订单
                 if(saleOrderEntryId!=null&&saleOrderEntryId!=0){
@@ -391,10 +438,12 @@ public class SaleOutServiceImpl implements ISaleOutService
                 saleOutEntry.setMainId(id);
                 list.add(saleOutEntry);
             }
-            if (list.size() > 0)
+            if (!list.isEmpty())
             {
-                saleOutEntryMapper.insertBatchSomeColumn(list);
+                retult = saleOutEntryMapper.insertBatchSomeColumn(list);
             }
         }
+        return retult>0?"true":"false";
+
     }
 }

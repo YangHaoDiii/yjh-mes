@@ -9,6 +9,9 @@ import java.util.Objects;
 import cn.hutool.core.date.DateUtil;
 import cn.sourceplan.common.core.page.PageDomain;
 import cn.sourceplan.common.core.page.TableSupport;
+import cn.sourceplan.common.domain.SysUserStation;
+import cn.sourceplan.common.mapper.SysUserStationMapper;
+import cn.sourceplan.common.utils.SecurityUtils;
 import cn.sourceplan.common.utils.SqlCheckUtil;
 import cn.sourceplan.production.domain.RouteProcess;
 import cn.sourceplan.production.domain.WorkOrder;
@@ -18,8 +21,11 @@ import cn.sourceplan.production.mapper.WorkOrderMapper;
 import cn.sourceplan.production.service.IRouteService;
 import cn.sourceplan.production.service.IWorkOrderService;
 import cn.sourceplan.quality.domain.ReportQuality;
+import cn.sourceplan.system.service.ISysConfigService;
 import cn.sourceplan.warehouse.domain.ProPick;
+import cn.sourceplan.warehouse.domain.WarehouseStation;
 import cn.sourceplan.warehouse.mapper.ProPickMapper;
+import cn.sourceplan.warehouse.service.IWarehouseStationService;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -65,6 +71,13 @@ public class ReportServiceImpl implements IReportService {
     @Autowired
     private IRouteService routeService;
 
+    @Autowired
+    private ISysConfigService configService;
+
+    @Autowired
+    private IWarehouseStationService warehouseStationService;
+    @Autowired
+    private SysUserStationMapper sysUserStationMapper;
     /**
      * 查询报工单
      *
@@ -198,8 +211,9 @@ public class ReportServiceImpl implements IReportService {
         String sql = SqlCheckUtil.querySourceInfo("saleOrderEntryId", lArr);
         QueryWrapper<WorkOrder> WOqw = new QueryWrapper<>();
         WOqw.apply(" 1=1 "+sql);
+        WOqw.orderByAsc("id");
         List<WorkOrder> workOrders = workOrderMapper.selectList(WOqw);
-        RouteProcess process = routeService.getProcessBySort(workOrder.getRouteId(), processSort + 1);
+        RouteProcess process = null ;
         outerLoop:
         for (WorkOrder workOrder1 : workOrders) {
             QueryWrapper<WorkOrderEntry> woeQW= new QueryWrapper<>();
@@ -207,20 +221,25 @@ public class ReportServiceImpl implements IReportService {
             List<WorkOrderEntry> workOrderEntries = workOrderEntryMapper.selectList(woeQW);
             if(workOrderEntries==null|| workOrderEntries.isEmpty())continue;
             for (WorkOrderEntry workOrderEntry1 : workOrderEntries) {
-                if (Objects.equals(workOrderEntry1.getProcessId(), process.getProcessId())) {
-                    newWoe.setWorkorderId(workOrder1.getId());
-                    newWoe.setProcessId(process.getId());
-                    newWoe.setProcessName(process.getProcessName());
-                    break outerLoop;
+                process =routeService.getProcessBySort(workOrder.getRouteId(), processSort + 1);
+                if(process!=null){
+                    if (Objects.equals(workOrderEntry1.getProcessId(), process.getProcessId())) {
+                        newWoe.setWorkorderId(workOrder1.getId());
+                        newWoe.setProcessId(process.getId());
+                        newWoe.setProcessName(process.getProcessName());
+                        break outerLoop;
+                    }
                 }
                 //天润项目定制化功能begin
                 //向下多找一级
-                RouteProcess processB = routeService.getProcessBySort(workOrder.getRouteId(), processSort + 2);
-                if (Objects.equals(workOrderEntry1.getProcessId(), processB.getProcessId())) {
-                    newWoe.setWorkorderId(workOrder1.getId());
-                    newWoe.setProcessId(processB.getId());
-                    newWoe.setProcessName(processB.getProcessName());
-                    break outerLoop;
+                process = routeService.getProcessBySort(workOrder.getRouteId(), processSort + 2);
+                if(process!=null){
+                    if (Objects.equals(workOrderEntry1.getProcessId(), process.getProcessId())) {
+                        newWoe.setWorkorderId(workOrder1.getId());
+                        newWoe.setProcessId(process.getId());
+                        newWoe.setProcessName(process.getProcessName());
+                        break outerLoop;
+                    }
                 }
                 //天润项目定制化功能end
             }

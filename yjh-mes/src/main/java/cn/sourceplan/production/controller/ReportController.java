@@ -129,6 +129,9 @@ public class ReportController extends BaseController
         if(i==0){
             return AjaxResult.error("请检查是否领料");
         }
+        if(i==-1){
+            return AjaxResult.error("该工位未绑定报工仓库");
+        }
         return toAjax(i);
     }
 

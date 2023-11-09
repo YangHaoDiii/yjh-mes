@@ -32,18 +32,14 @@ public class RealTimeInventoryServiceImpl implements IRealTimeInventoryService
     @Override
     public List<JSONObject> selectRealTimeInventoryList(RealTimeInventory realTimeInventory)
     {
-        List<JSONObject> realTimeInventories = realTimeInventoryMapper.selectRealTimeInventoryList(realTimeInventory);
 
-        return realTimeInventories;
+        return realTimeInventoryMapper.selectRealTimeInventoryList(realTimeInventory);
     }
 
     @Override
     public List<String> getSpecificationList(RealTimeInventory realTimeInventory) {
 
-        List<String> list = realTimeInventoryMapper.getSpecificationList(realTimeInventory);
-
-        return list;
+        return realTimeInventoryMapper.getSpecificationList(realTimeInventory);
     }
-
 
 }

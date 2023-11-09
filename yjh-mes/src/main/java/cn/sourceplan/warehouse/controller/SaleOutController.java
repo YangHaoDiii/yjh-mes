@@ -74,7 +74,7 @@ public class SaleOutController extends BaseController
     @PostMapping
     public AjaxResult add(@RequestBody SaleOut saleOut)
     {
-        return toAjax(saleOutService.insertSaleOut(saleOut));
+        return saleOutService.insertSaleOut(saleOut);
     }
 
     /**
@@ -84,7 +84,8 @@ public class SaleOutController extends BaseController
     @PutMapping
     public AjaxResult edit(@RequestBody SaleOut saleOut)
     {
-        return toAjax(saleOutService.updateSaleOut(saleOut));
+
+        return saleOutService.updateSaleOut(saleOut);
     }
 
     /**

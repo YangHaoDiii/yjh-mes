@@ -143,7 +143,7 @@ export default {
         unitId: null,
         classId: null,
         typeId: null,
-        status: null,
+        status: 0,
       },
       // 表单参数
       form: {},
