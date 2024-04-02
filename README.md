@@ -23,15 +23,6 @@
 * 技术文档：待更新，可以先参考[若依框架](http://doc.ruoyi.vip/ruoyi-vue/)。
 * 移动端仓库：[yjh-mes-uniapp](https://gitee.com/Jintiago/yjh-mes-uniapp)
 
-## 🎑 演示环境
-
-演示环境：http://mes.sourceplan.cn/index 
-
-账号：admin 
-
-密码：admin123  请勿修改密码
-
-移动端安装包：将项目Stars后截屏发给微信【**jinzhong373**】获取。
 
 ## 🎯 演示图
 
@@ -53,7 +44,12 @@
 
 <img src="./doc/screenshot/ydzhijian.jpg" width="30%"> 
 
+## 🎑 开源版与商用版
 
+1.商业版本提供全套进销存+生产+财务一体化模块。
+2.商业版比开源版多了自定义字段、高级筛选、单据转换、审批流等功能。
+3.商业版在几十家企业经过两年以上的商用落地，开源版为内测的demo版没有进行过商用落地。
+4.商业版本提供1对1技术支持，版本更新等服务。
 
 ## 🤝 商业服务
 
