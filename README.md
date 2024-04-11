@@ -4,6 +4,10 @@
 
 功能包括销售管理，仓库管理，生产管理，质量管理，设备管理，条码追溯，财务管理，系统集成，移动端APP。
 
+#### [点击跳转开源版视频教程](https://www.bilibili.com/video/BV1wL41167px/?share_source=copy_web&vd_source=071165d33d12b871a28101358940c53f)
+
+#### [点击跳转商业版介绍](https://www.bilibili.com/video/BV1Zt421V7NA/?share_source=copy_web&vd_source=071165d33d12b871a28101358940c53f)
+
 ## 🛸 技术框架
 #### 业务流程
 
