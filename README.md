@@ -12,7 +12,7 @@
 
 PC端 http://mes.cpolar.cn
 
-移动端 http://mes.cpolar.cn/h5/index.html#
+移动端 http://mes.cpolar.cn/h5/index.html
 
 admin 123456
 
