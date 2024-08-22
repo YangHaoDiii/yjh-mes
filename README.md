@@ -8,6 +8,15 @@
 
 #### [点击跳转商业版介绍](https://www.bilibili.com/video/BV1Zt421V7NA/?share_source=copy_web&vd_source=071165d33d12b871a28101358940c53f)
 
+#### 演示地址
+
+PC端 http://mes.cpolar.cn
+
+移动端 http://mes.cpolar.cn/h5/index.html#
+
+admin 123456
+
+
 ## 🛸 技术框架
 #### 业务流程
 
