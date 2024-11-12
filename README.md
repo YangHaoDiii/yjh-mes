@@ -14,7 +14,8 @@ PC端 http://mes.cpolar.cn
 
 移动端 http://mes.cpolar.cn/h5/index.html
 
-admin 123456
+添加微信【**jinzhong373**】 获取体验账号。
+
 
 
 ## 🛸 技术框架
